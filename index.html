@@ -209,6 +209,13 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .lg .hd{background:#f3e2bf;height:auto;min-height:var(--cs);padding:4px 0}
 .lg .hd canvas{width:34px;height:34px}
 .lg .hd .cat{width:30px;height:40px}
+.lg .lab.ico-only{min-width:0;justify-content:center;padding:0}
+.lg .lab.ico-only canvas{width:34px;height:34px}
+.lg button.hd:active,.lg button.lab:active{background:#ead3a6}
+.gtip{position:absolute;z-index:45;transform:translate(-50%,calc(-100% - 10px)) scale(.6);opacity:0;pointer-events:none;background:var(--ink);color:var(--gold);
+  font-family:"Handjet";font-weight:700;font-size:22px;padding:6px 14px;border:3px solid var(--gold);white-space:nowrap;transition:opacity .15s,transform .15s steps(3)}
+.gtip::after{content:"";position:absolute;left:50%;top:100%;margin-left:-8px;border:8px solid transparent;border-top-color:var(--gold)}
+.gtip.on{opacity:1;transform:translate(-50%,calc(-100% - 10px))}
 .lg .void{background:var(--cream)}
 .lg .corner{background:var(--ink);color:var(--gold);font-family:"Handjet";font-size:13px;padding:4px;text-align:center;line-height:1.1}
 .lg .cell{color:var(--ink)}
@@ -1596,7 +1603,7 @@ function rGrid(w){
   const cs=Math.max(30,Math.min(58,Math.floor((Math.min(window.innerWidth,1120)-(window.innerWidth<560?128:210))/(2*n))));
   const g=el('div','lg'); g.style.setProperty('--cs',cs+'px');
   g.style.gridTemplateColumns=`auto repeat(${2*n},var(--cs))`;
-  const head=(o,isFirstPlace)=>{ const d=el('div','hd'+(isFirstPlace?' bl':'')); d.appendChild(iconCanvas(o.i)); d.title=o.n; d.addEventListener('click',()=>toast(o.n)); return d; };
+  const head=(o,isFirstPlace)=>{ const d=el('button','hd'+(isFirstPlace?' bl':'')); d.appendChild(iconCanvas(o.i)); d.setAttribute('aria-label',o.n); d.addEventListener('click',()=>gridTip(d,o.n)); return d; };
   g.appendChild(el('div','corner',''));
   C.items.forEach(o=>g.appendChild(head(o,false))); C.places.forEach((o,k)=>g.appendChild(head(o,k===0)));
   const cell=(type,a,b,extra)=>{ const k=cellKey(type,a,b); const v=s.grid[k]||''; const d=el('button','cell'+(v?' '+v:'')+(extra||''));
@@ -1607,7 +1614,7 @@ function rGrid(w){
     for(let pi=0;pi<n;pi++) g.appendChild(cell('sp',si,pi,pi===0?' bl':''));
   });
   C.places.forEach((pl,pi)=>{
-    const lab=el('div','lab'+(pi===0?' bt':'')); lab.appendChild(iconCanvas(pl.i)); lab.appendChild(document.createTextNode(pl.n)); g.appendChild(lab);
+    const lab=el('button','lab ico-only'+(pi===0?' bt':'')); lab.appendChild(iconCanvas(pl.i)); lab.setAttribute('aria-label',pl.n); lab.addEventListener('click',()=>gridTip(lab,pl.n)); g.appendChild(lab);
     for(let ii=0;ii<n;ii++) g.appendChild(cell('pi',pi,ii,pi===0?' bt':''));
     for(let k=0;k<n;k++){ const v=el('div','void'+(k===0?' bl':'')+(pi===0?' bt':'')); g.appendChild(v); }
   });
@@ -1618,8 +1625,15 @@ function rGrid(w){
   const clr=el('button','btn small alt',mono('trash')+t('clear')); let armed=0;
   clr.addEventListener('click',()=>{ if(Date.now()-armed<3000){ s.grid={}; persist(); renderTab(); toast(t('gridCleared')); } else { armed=Date.now(); clr.innerHTML=mono('trash')+t('sure'); } });
   tools.appendChild(tg); tools.appendChild(clr); side.appendChild(tools);
-  const leg=el('div','card'); leg.innerHTML=`<h4 class="sec-t">${t('legend')}</h4>`; const l=el('div','legend'); C.items.concat(C.places).forEach(o=>{ const d=objChip(o); d.classList.add('obj'); l.appendChild(d); }); leg.appendChild(l); side.appendChild(leg);
   const nt=el('div','card'); nt.innerHTML=`<h4 class="sec-t">${t('known')}</h4>`; const nl=el('div','notes'); fillNotes(nl,true); nt.appendChild(nl); side.appendChild(nt);
+}
+let tipT=0;
+function gridTip(anchor,text){
+  Sound.mark(); let tp=$('#gtip'); if(!tp){ tp=el('div','gtip'); tp.id='gtip'; $('#app').appendChild(tp); }
+  tp.textContent=text; tp.classList.remove('on'); void tp.offsetWidth;
+  const r=anchor.getBoundingClientRect(), a=$('#app').getBoundingClientRect();
+  tp.style.left=(r.left+r.width/2-a.left)+'px'; tp.style.top=(r.top-a.top)+'px'; tp.classList.add('on');
+  clearTimeout(tipT); tipT=setTimeout(()=>tp.classList.remove('on'),1800);
 }
 function tapCell(type,a,b){
   const C=C_(), s=st(), n=C.n; const k=cellKey(type,a,b); const v=s.grid[k]||'';
