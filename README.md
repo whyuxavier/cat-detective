@@ -1,3 +1,3 @@
-# Шерлок Мурз: Паризькі таємниці
+# Sherlock Murz: Parisian Mysteries
 
-Піксельна детективна гра про рудого кота-детектива: огляд місця злочину, допити, логічна сітка й звинувачення. Українська та англійська, працює офлайн і встановлюється на iPad як застосунок.
+A pixel-art detective game featuring a ginger cat detective: investigate crime scenes, conduct interrogations, use logic grids, and make accusations. Available in Ukrainian and English; works offline and can be installed as an app.
