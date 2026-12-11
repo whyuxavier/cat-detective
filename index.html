@@ -178,6 +178,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .det.back.look .lens{display:none}
 .det.back.look .body{animation:detPeek .6s steps(2) 2 alternate}
 @keyframes detPeek{to{transform:translateY(-5%)}}
+.scene-tip .ico{width:18px;height:18px;vertical-align:-3px;margin-right:6px;color:var(--wine)}
 .scene-tip{text-align:center;margin:14px auto 0;font-weight:800;color:var(--ink2);max-width:700px}
 
 .talk{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start}
@@ -186,7 +187,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .who canvas{width:42px;height:56px;flex:none}
 .who b{font-family:"Handjet";font-size:16px;line-height:1.1}
 .who.on{background:var(--ink);color:var(--gold)}
-.who .n{font-size:12px;font-weight:800;opacity:.75;display:block}
+.who .n{font-size:13px;font-weight:800;opacity:.75;display:flex;align-items:center;gap:4px}.who .n .ico{width:13px;height:13px}
 .dlg{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:start}
 .dlg .port{background:#f3e2bf;border:var(--b) solid var(--ink);padding:8px;display:flex;justify-content:center}
 .dlg .port canvas{width:126px;height:168px}
@@ -203,14 +204,15 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .gridwrap{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
 .lg{display:grid;border:var(--b) solid var(--ink);background:var(--ink);gap:2px;width:max-content;box-shadow:var(--sh)}
 .lg > *{background:#fff;display:flex;align-items:center;justify-content:center;width:var(--cs);height:var(--cs)}
-.lg .lab{width:auto;min-width:150px;justify-content:flex-start;gap:6px;padding:0 8px;font-weight:800;font-size:15px;background:#f3e2bf;line-height:1.05}
-.lg .lab canvas{width:28px;height:28px;flex:none}
+.lg .lab{width:var(--lw);flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:2px 3px;background:#f3e2bf;line-height:1}
+.lg .lab canvas{width:34px;height:34px;flex:none}
 .lg .lab .cat{width:27px;height:36px}
-.lg .hd{background:#f3e2bf;height:auto;min-height:var(--cs);padding:4px 0}
+.lg .lab .nm{font-weight:800;font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg.tight .lab .nm{display:none}
+.lg.tight .lab canvas{width:24px;height:24px}.lg.tight .lab .cat{width:24px;height:32px}
+.lg .hd{background:#f3e2bf;padding:0}
 .lg .hd canvas{width:34px;height:34px}
 .lg .hd .cat{width:30px;height:40px}
-.lg .lab.ico-only{min-width:0;justify-content:center;padding:0}
-.lg .lab.ico-only canvas{width:34px;height:34px}
 .lg button.hd:active,.lg button.lab:active{background:#ead3a6}
 .gtip{position:absolute;z-index:45;transform:translate(-50%,calc(-100% - 10px)) scale(.6);opacity:0;pointer-events:none;background:var(--ink);color:var(--gold);
   font-family:"Handjet";font-weight:700;font-size:22px;padding:6px 14px;border:3px solid var(--gold);white-space:nowrap;transition:opacity .15s,transform .15s steps(3)}
@@ -241,7 +243,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .note canvas{width:40px;height:40px;flex:none;background:#f3e2bf;border:2px solid var(--ink)}
 .note.say{background:#fff9ec}
 .note .src{display:block;font-size:12px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.5px}
-.note.empty{justify-content:center;color:var(--ink2);border-style:dashed}
+.note.empty{justify-content:center;color:var(--ink2);border-style:dashed;opacity:.65;background:transparent;font-size:15px}
 
 /* ---------- overlays ---------- */
 .ov{position:absolute;inset:0;background:rgba(43,26,38,.62);display:none;align-items:center;justify-content:center;z-index:20;padding:calc(16px + var(--sat)) 16px calc(16px + var(--sab))}
@@ -391,7 +393,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   .dlg .port{display:none}
   .bubble::before{display:none}
   .hdr h2{font-size:18px}
-  .lg .lab{min-width:84px;font-size:12px;padding:0 4px}.lg .lab .cat{width:21px;height:28px}.lg .lab canvas{width:22px;height:22px}.lg .hd canvas{width:26px;height:26px}
+  .lg .hd canvas{width:26px;height:26px}
   .fab{left:calc(16px + var(--sal));right:calc(16px + var(--sar))}
   .fab .btn{width:100%}
   .chip{font-size:15px;padding:3px 7px}
@@ -849,15 +851,15 @@ uk:{
  ruleT:'Правило справи', ruleLiar:'Вбивця завжди бреше. Решта підозрюваних кажуть правду. Докази з місця злочину — завжди правдиві.', ruleTruth:'Усі підозрювані кажуть правду. Докази з місця злочину — теж.',
  goalT:'Мета', goalTail:'Кожен підозрюваний мав рівно один предмет і був рівно в одному місці.',
  suspects:'Підозрювані', items:'Предмети', places:'Місця', gWords:'Слова комісара', restart:'Почати заново', sure:'Точно?', restarted:'Справу відкрито заново',
- sceneTip:'Торкайся предметів, що блищать. Доказів на місці злочину ще не знайдено: {n}.', sceneDone:'Усі докази з місця злочину зібрано. Час допитати підозрюваних і заповнити сітку.',
+ sceneTip:'Ще доказів: {n}', sceneDone:'Усі докази знайдено',
  recorded:'Записано в нотатник', sayRecorded:'Свідчення записано', next:'Далі', close:'Закрити',
- qCount:'{a}/{b} питань', askFirst:'Що ви хочете знати, детективе?', askMore:'Ще щось, детективе?',
+ qCount:'{a}/{b}', askFirst:'Що ви хочете знати, детективе?', askMore:'Ще щось, детективе?',
  autoX:'Автохрестики', clear:'Очистити', gridCleared:'Сітку очищено', legend:'Позначення', known:'Що відомо',
- evid:'Доказ', testi:'Свідчення', maybeLie:' (може бути брехнею)', empty:'Поки що порожньо. Огляньте місце злочину й допитайте підозрюваних.', notFound:'Ще не знайдено: {n}.',
+ evid:'Доказ', testi:'Свідчення', maybeLie:' (може бути брехнею)', empty:'Огляньте місце злочину й допитайте підозрюваних', notFound:'Ще не знайдено: {n}',
  notebook:'Нотатник детектива', remember:'Пам\'ятай', remLiar:'Вбивця бреше, решта — ні. Перевіряй кожного: що буде, якщо бреше саме він?', remTruth:'Усі кажуть правду. Познач у сітці все, що знаєш, і виключай неможливе.',
- hintT:'Підказка комісара', hintQ:'Взяти підказку?', hintCost:'Підказка коштує одну зірку за цю справу (лише перший раз). Далі — скільки завгодно.', hintNo:'Сам упораюсь', hintYes:'Так, підкажи', hintMore:'Ще підказку', thanks:'Дякую',
- accT:'Звинувачення', accWarn:'Знайдено {a} з {b} доказів і свідчень. Можна звинуватити й зараз, але ризиковано.', who:'Хто?', what:'Чим?', where:'Де?', think:'Ще подумаю', accGo:'Звинуватити!',
- wrong:'Комісар Гастон хитає головою: «Не сходиться, Мурзе. Перевір докази ще раз». Мінус зірка.',
+ hintT:'Підказка комісара', hintQ:'Взяти підказку?', hintCost:'Мінус одна зірка за справу. Далі підказки безплатні.', hintNo:'Сам упораюсь', hintYes:'Так, підкажи', hintMore:'Ще підказку', thanks:'Дякую',
+ accT:'Звинувачення', accWarn:'Знайдено {a} з {b} доказів', who:'Хто?', what:'Чим?', where:'Де?', think:'Ще подумаю', accGo:'Звинуватити!',
+ wrong:'«Не сходиться, Мурзе». Мінус зірка.',
  gaston:'Комісар Гастон', toCase:'До справи', solvedStamp:'Справу розкрито!', toMap:'До мапи', finale:'Фінал', nextCase:'Наступна справа',
  allSolved:'Усі справи розкрито!', fin1:'Круасан повернувся у вітрину, Мона Мяуза — на стіну Лувру, а злочинці Парижа тепер обходять Монмартр десятою вулицею.', fin2:'Комісар Гастон обіцяє нові справи. Детектив Мурз тим часом п\'є какао й дивиться на вогні Ейфелевої вежі.',
  dedN:'Присвячується {n} — найкращій напарниці детектива.', ded:'Присвячується найкращій напарниці детектива.',
@@ -878,15 +880,15 @@ en:{
  ruleT:'Case rule', ruleLiar:'The killer always lies. The other suspects tell the truth. Evidence from the crime scene is always true.', ruleTruth:'All suspects tell the truth. So does the evidence from the crime scene.',
  goalT:'Goal', goalTail:'Each suspect had exactly one item and was in exactly one place.',
  suspects:'Suspects', items:'Items', places:'Places', gWords:'Commissioner\'s briefing', restart:'Start over', sure:'Sure?', restarted:'Case reopened',
- sceneTip:'Tap the things that sparkle. Crime-scene clues still to find: {n}.', sceneDone:'All crime-scene clues found. Time to question the suspects and fill in the grid.',
+ sceneTip:'Clues left: {n}', sceneDone:'All clues found',
  recorded:'Added to notebook', sayRecorded:'Statement recorded', next:'Next', close:'Close',
- qCount:'{a}/{b} questions', askFirst:'What would you like to know, detective?', askMore:'Anything else, detective?',
+ qCount:'{a}/{b}', askFirst:'What would you like to know, detective?', askMore:'Anything else, detective?',
  autoX:'Auto-crosses', clear:'Clear', gridCleared:'Grid cleared', legend:'Legend', known:'What we know',
- evid:'Clue', testi:'Statement', maybeLie:' (may be a lie)', empty:'Empty so far. Search the crime scene and question the suspects.', notFound:'Still to find: {n}.',
+ evid:'Clue', testi:'Statement', maybeLie:' (may be a lie)', empty:'Search the scene and question the suspects', notFound:'Still to find: {n}',
  notebook:'Detective\'s notebook', remember:'Remember', remLiar:'The killer lies, the others don\'t. Test each suspect: what if this one is lying?', remTruth:'Everyone tells the truth. Mark everything you know in the grid and rule out the impossible.',
- hintT:'Commissioner\'s hint', hintQ:'Take a hint?', hintCost:'A hint costs one star for this case (only the first time). After that, as many as you like.', hintNo:'I\'ll manage', hintYes:'Yes, help me', hintMore:'Another hint', thanks:'Thanks',
- accT:'Accusation', accWarn:'Found {a} of {b} clues and statements. You can accuse now, but it\'s risky.', who:'Who?', what:'With what?', where:'Where?', think:'Let me think', accGo:'Accuse!',
- wrong:'Commissioner Gaston shakes his head: "That doesn\'t add up, Murz. Check the evidence again." Minus one star.',
+ hintT:'Commissioner\'s hint', hintQ:'Take a hint?', hintCost:'Costs one star for this case. Further hints are free.', hintNo:'I\'ll manage', hintYes:'Yes, help me', hintMore:'Another hint', thanks:'Thanks',
+ accT:'Accusation', accWarn:'Found {a} of {b} clues', who:'Who?', what:'With what?', where:'Where?', think:'Let me think', accGo:'Accuse!',
+ wrong:'"That doesn\'t add up, Murz." Minus one star.',
  gaston:'Commissioner Gaston', toCase:'To the case', solvedStamp:'Case closed!', toMap:'To the map', finale:'Finale', nextCase:'Next case',
  allSolved:'All cases solved!', fin1:'The croissant is back in its window, the Mona Meowsa is back on the Louvre wall, and the criminals of Paris now give Montmartre a very wide berth.', fin2:'Commissioner Gaston promises new cases. Meanwhile, Detective Murz sips cocoa and watches the lights of the Eiffel Tower.',
  dedN:'Dedicated to {n}, the detective\'s best partner.', ded:'Dedicated to the detective\'s best partner.',
@@ -1497,6 +1499,7 @@ function renderTabs(){
     b.addEventListener('click',()=>{ if(tab===id) return; tab=id; Sound.tab(); renderTabs(); renderTab(); }); tb.appendChild(b); });
 }
 function renderTab(){
+  $('#gtip')?.classList.remove('on');
   const body=$('#caseBody'); body.innerHTML=''; body.scrollTop=0; const w=el('div','wrap'); body.appendChild(w);
   ({dossier:rDossier,scene:rScene,talk:rTalk,grid:rGrid,notes:rNotes})[tab](w);
 }
@@ -1538,7 +1541,7 @@ function rScene(w){
   body.appendChild(fr); body.appendChild(bk); det.appendChild(body); const ln=el('div','lens'); ln.appendChild(iconCanvas('lens',0)); det.appendChild(ln);
   det.style.left=(hx/2)+'%'; det.style.top=((fy-24)/1.12)+'%'; box.appendChild(det); detBusy=false;
   const left=C.hot.filter(h=>h.clue && !s.found.includes(h.id)).length;
-  w.appendChild(el('p','scene-tip', left?t('sceneTip',{n:left}):t('sceneDone')));
+  w.appendChild(el('p','scene-tip', mono(left?'lens':'check')+esc(left?t('sceneTip',{n:left}):t('sceneDone'))));
 }
 let detBusy=false;
 function approach(h,btn){
@@ -1568,13 +1571,13 @@ function inspect(h,btn){
     (h.clue?`<div class="clue-box">${mono('book')} ${esc(h.clue)}</div>${first?`<div style="text-align:right"><span class="stamp">${t('recorded')}</span></div>`:''}`:'')+
     `<div class="act"><button class="btn small" data-act="close">${t('next')}</button></div>`);
   m.querySelector('.big').appendChild(iconCanvas(h.i));
-  if(tab==='scene'){ const tip=document.querySelector('.scene-tip'); if(tip){ const C=C_(); const left=C.hot.filter(x=>x.clue && !s.found.includes(x.id)).length; tip.textContent = left?t('sceneTip',{n:left}):t('sceneDone'); } }
+  if(tab==='scene'){ const tip=document.querySelector('.scene-tip'); if(tip){ const C=C_(); const left=C.hot.filter(x=>x.clue && !s.found.includes(x.id)).length; tip.innerHTML = mono(left?'lens':'check')+esc(left?t('sceneTip',{n:left}):t('sceneDone')); } }
 }
 function rTalk(w){
   const C=C_(), s=st(); const g=el('div','talk'); w.appendChild(g);
   const list=el('div','talk-list'); g.appendChild(list);
   C.talk.forEach((tk,k)=>{ const p=C.suspects[tk.s]; const asked=tk.q.filter((q,qi)=>s.heard.includes(tk.s+'-'+qi)).length;
-    const b=el('button','who'+(k===talkSel?' on':'')); b.appendChild(catCanvas(LOOK[p.look])); b.insertAdjacentHTML('beforeend',`<span><b>${esc(p.name)}</b><span class="n">${t('qCount',{a:asked,b:tk.q.length})}</span></span>`);
+    const b=el('button','who'+(k===talkSel?' on':'')); b.appendChild(catCanvas(LOOK[p.look])); b.insertAdjacentHTML('beforeend',`<span><b>${esc(p.name)}</b><span class="n">${mono('talk')} ${t('qCount',{a:asked,b:tk.q.length})}</span></span>`);
     b.addEventListener('click',()=>{ talkSel=k; Sound.tab(); renderTab(); }); list.appendChild(b); });
   const tq=C.talk[talkSel], p=C.suspects[tq.s];
   const d=el('div','dlg'); g.appendChild(d);
@@ -1593,28 +1596,28 @@ function rTalk(w){
       typeInto(txt,q.a,()=>{ qs.querySelectorAll('.q').forEach(x=>x.disabled=false);
         b.classList.add('asked'); b.innerHTML=mono('check')+esc(q.q);
         if(q.clue && first){ Sound.found(); const sp=el('span','stamp',C.rule==='liar'?t('sayRecorded'):t('recorded')); bub.appendChild(sp); }
-        list.querySelectorAll('.who')[talkSel].querySelector('.n').textContent=t('qCount',{a:tq.q.filter((x,xi)=>s.heard.includes(tq.s+'-'+xi)).length,b:tq.q.length});
+        list.querySelectorAll('.who')[talkSel].querySelector('.n').innerHTML=mono('talk')+' '+t('qCount',{a:tq.q.filter((x,xi)=>s.heard.includes(tq.s+'-'+xi)).length,b:tq.q.length});
       });
     }); qs.appendChild(b); });
 }
 function cellKey(type,a,b){ return type+a+'_'+b; }
 function rGrid(w){
   const C=C_(), s=st(), n=C.n; const wrap=el('div','gridwrap'); w.appendChild(wrap);
-  const cs=Math.max(30,Math.min(58,Math.floor((Math.min(window.innerWidth,1120)-(window.innerWidth<560?128:210))/(2*n))));
+  const cs=Math.max(30,Math.min(58,Math.floor((Math.min(window.innerWidth,1120)-(window.innerWidth<560?80:150))/(2*n+1.55))));
   const g=el('div','lg'); g.style.setProperty('--cs',cs+'px');
-  g.style.gridTemplateColumns=`auto repeat(${2*n},var(--cs))`;
+  g.style.gridTemplateColumns=`var(--lw) repeat(${2*n},var(--cs))`; g.style.setProperty('--lw',Math.max(64,Math.round(cs*1.55))+'px'); g.classList.toggle('tight',cs<46);
   const head=(o,isFirstPlace)=>{ const d=el('button','hd'+(isFirstPlace?' bl':'')); d.appendChild(iconCanvas(o.i)); d.setAttribute('aria-label',o.n); d.addEventListener('click',()=>gridTip(d,o.n)); return d; };
   g.appendChild(el('div','corner',''));
   C.items.forEach(o=>g.appendChild(head(o,false))); C.places.forEach((o,k)=>g.appendChild(head(o,k===0)));
   const cell=(type,a,b,extra)=>{ const k=cellKey(type,a,b); const v=s.grid[k]||''; const d=el('button','cell'+(v?' '+v:'')+(extra||''));
     d.dataset.k=k; d.innerHTML=v==='x'?mono('x'):v==='o'?mono('check'):''; d.setAttribute('aria-label','cell'); d.addEventListener('click',()=>tapCell(type,a,b)); return d; };
   C.suspects.forEach((p,si)=>{
-    const lab=el('div','lab'); lab.appendChild(catCanvas(LOOK[p.look])); lab.appendChild(document.createTextNode(p.short||p.name.split(' ').slice(-1)[0])); g.appendChild(lab);
+    const lab=el('button','lab'); lab.appendChild(catCanvas(LOOK[p.look])); lab.appendChild(el('span','nm',esc(p.short||p.name.split(' ').slice(-1)[0]))); lab.setAttribute('aria-label',p.name); lab.addEventListener('click',()=>gridTip(lab,p.name)); g.appendChild(lab);
     for(let ii=0;ii<n;ii++) g.appendChild(cell('si',si,ii,''));
     for(let pi=0;pi<n;pi++) g.appendChild(cell('sp',si,pi,pi===0?' bl':''));
   });
   C.places.forEach((pl,pi)=>{
-    const lab=el('button','lab ico-only'+(pi===0?' bt':'')); lab.appendChild(iconCanvas(pl.i)); lab.setAttribute('aria-label',pl.n); lab.addEventListener('click',()=>gridTip(lab,pl.n)); g.appendChild(lab);
+    const lab=el('button','lab'+(pi===0?' bt':'')); lab.appendChild(iconCanvas(pl.i)); lab.setAttribute('aria-label',pl.n); lab.addEventListener('click',()=>gridTip(lab,pl.n)); g.appendChild(lab);
     for(let ii=0;ii<n;ii++) g.appendChild(cell('pi',pi,ii,pi===0?' bt':''));
     for(let k=0;k<n;k++){ const v=el('div','void'+(k===0?' bl':'')+(pi===0?' bt':'')); g.appendChild(v); }
   });
