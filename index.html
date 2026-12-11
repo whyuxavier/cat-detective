@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Шерлок Мурз">
+<meta name="theme-color" content="#3b2438">
+<title>Шерлок Мурз — Паризькі таємниці</title>
+<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23e8832a'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Handjet:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f6ecd9; --paper:#fffaf0; --ink:#3b2438; --ink2:#6b4f66; --wine:#a8324a; --wine2:#7a2236;
+  --gold:#e0a33a; --ginger:#e8832a; --navy:#2e4a6b; --sage:#7fb7a4; --rose:#f2c2b8; --sky:#cfe3ec;
+  --b:3px; --sh:4px 4px 0 var(--ink);
+  --sat:env(safe-area-inset-top); --sab:env(safe-area-inset-bottom); --sal:env(safe-area-inset-left); --sar:env(safe-area-inset-right);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;overscroll-behavior:none}
+body{font-family:"Nunito",system-ui,sans-serif;font-synthesis:none;color:var(--ink);font-size:18px;line-height:1.45;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
+canvas.px,img.px{image-rendering:pixelated;image-rendering:crisp-edges}
+h1,h2,h3,h4,.pf{font-family:"Handjet","Nunito",monospace;font-weight:700;letter-spacing:.6px;margin:0}
+h1,h2,h3,h4,.btn,.chip,.tab,.pin b,.case-item .num,.lg .corner,.stamp,.cut .box .nm,.res-stamp,.cut .prog,.tag,.rule b,.who b,.kick{font-size-adjust:.56}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+#app{position:fixed;inset:0;background:var(--cream);overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex;animation:scrIn .35s ease both}
+@keyframes scrIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 22px;
+  background:var(--ginger);color:#fff;border:var(--b) solid var(--ink);box-shadow:var(--sh);
+  font-family:"Handjet",monospace;font-size:21px;font-weight:700;border-radius:0;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.alt{background:var(--paper);color:var(--ink)}
+.btn.wine{background:var(--wine)}
+.btn.navy{background:var(--navy)}
+.btn.small{min-height:42px;font-size:17px;padding:6px 14px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.ico{display:inline-block;width:20px;height:20px;flex:none}
+.ibtn{width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;background:var(--paper);
+  border:var(--b) solid var(--ink);box-shadow:3px 3px 0 var(--ink);color:var(--ink);flex:none}
+.ibtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.ibtn .ico{width:22px;height:22px}
+.card{background:var(--paper);border:var(--b) solid var(--ink);box-shadow:var(--sh);padding:16px 18px}
+
+/* ---------- header ---------- */
+.hdr{display:flex;align-items:center;gap:12px;padding:calc(10px + var(--sat)) calc(14px + var(--sar)) 10px calc(14px + var(--sal));
+  background:var(--ink);color:var(--cream);flex:none;z-index:5}
+.hdr h2{font-size:22px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr .ibtn{background:var(--cream)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:var(--ink);border:var(--b) solid var(--cream);
+  padding:4px 10px;font-family:"Handjet";font-weight:700;font-size:18px;flex:none}
+.chip .ico{width:18px;height:18px}
+
+/* ---------- title / hero ---------- */
+#title{background:var(--cream)}
+#title .hdr{background:transparent;justify-content:flex-end;position:absolute;top:0;right:0;left:0}
+.hero-wrap{flex:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+  padding:calc(70px + var(--sat)) calc(28px + var(--sar)) calc(28px + var(--sab)) calc(28px + var(--sal))}
+.hero-wrap::before{content:"";position:absolute;inset:-10%;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Cg fill='%233b2438' fill-opacity='.09'%3E%3Crect x='10' y='14' width='4' height='4'/%3E%3Crect x='18' y='10' width='4' height='4'/%3E%3Crect x='26' y='14' width='4' height='4'/%3E%3Crect x='14' y='20' width='12' height='8'/%3E%3Crect x='42' y='44' width='4' height='4'/%3E%3Crect x='50' y='40' width='4' height='4'/%3E%3Crect x='58' y='44' width='4' height='4'/%3E%3Crect x='46' y='50' width='12' height='8'/%3E%3C/g%3E%3Cpath d='M0 32H64M32 0V64' stroke='%233b2438' stroke-opacity='.05'/%3E%3C/svg%3E");
+  -webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 72%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 72%)}
+.hero{position:relative;display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center;max-width:1150px;width:100%}
+.hero-text .kick{display:inline-block;background:var(--ink);color:var(--gold);font-family:"Handjet";padding:4px 10px;font-size:17px;margin-bottom:14px}
+.hero-text h1{font-size:clamp(44px,6.2vw,78px);line-height:.95;color:var(--ink)}
+.hero-text h1 span{color:var(--ginger);display:block}
+.hero-text p{font-size:20px;max-width:460px;margin:18px 0 26px;color:var(--ink2);font-weight:700}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+.hero-art{width:100%;aspect-ratio:4/3;border:var(--b) solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:#f7d7b0;overflow:hidden}
+.hero-art svg{width:100%;height:100%;display:block}
+.hero-art .hcat{animation:heroCat 1.1s steps(8) .15s both}
+.hero-art .hlens{transform-origin:62px 40px;animation:heroLens .7s steps(6) 1.15s both}
+.hero-art .hglint{animation:heroGlint .6s steps(4) 1.8s both}
+@keyframes heroCat{from{transform:translateY(34px)}to{transform:none}}
+@keyframes heroLens{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+@keyframes heroGlint{0%{opacity:0;transform:translate(-3px,3px)}50%{opacity:1}100%{opacity:0;transform:translate(3px,-3px)}}
+@media (prefers-reduced-motion:reduce){.hero-art *{animation:none!important}.screen.on{animation:none}}
+
+/* ---------- map ---------- */
+#map{background:#e9dcc0}
+.map-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;padding:18px calc(18px + var(--sar)) calc(18px + var(--sab)) calc(18px + var(--sal));min-height:0}
+.map-box{position:relative;align-self:center;width:100%;aspect-ratio:16/10;max-height:100%;border:var(--b) solid var(--ink);box-shadow:var(--sh);background:#f1e4c8;margin:auto}
+.map-box canvas{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-100%);width:52px;height:60px;display:flex;flex-direction:column;align-items:center}
+.pin b{width:44px;height:44px;border:var(--b) solid var(--ink);background:var(--wine);color:#fff;display:flex;align-items:center;justify-content:center;
+  font-family:"Handjet";font-size:22px;box-shadow:3px 3px 0 var(--ink)}
+.pin i{width:0;height:0;border:8px solid transparent;border-top-color:var(--ink);margin-top:-1px}
+.pin.locked b{background:#9b8f9a}
+.pin.solved b{background:var(--sage);color:var(--ink)}
+.pin.next b{animation:pinBob 1.2s ease-in-out infinite}
+@keyframes pinBob{50%{transform:translateY(-5px)}}
+.moon{position:absolute;right:5%;top:4%;width:9%;height:14%}
+.walker{position:absolute;width:7%;transform:translate(-50%,-92%);transition:left .9s linear,top .9s linear;pointer-events:none;z-index:3}
+.walker canvas{width:100%;display:block}
+.walker.walk canvas{animation:walk .25s steps(2) infinite}
+@keyframes walk{50%{transform:translateY(-6%) rotate(-3deg)}}
+.case-list{display:flex;flex-direction:column;gap:12px;overflow:auto;min-height:0;padding:2px 8px 8px 2px}
+.case-item{display:flex;gap:12px;align-items:center;text-align:left;background:var(--paper);border:var(--b) solid var(--ink);box-shadow:var(--sh);padding:10px 12px}
+.case-item:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.case-item .num{width:42px;height:42px;flex:none;background:var(--wine);color:#fff;border:var(--b) solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:"Handjet";font-size:22px}
+.case-item.locked{opacity:.6}
+.case-item.locked .num{background:#9b8f9a}
+.case-item.solved .num{background:var(--sage);color:var(--ink)}
+.case-item h4{font-size:18px;line-height:1.1}
+.case-item small{display:block;color:var(--ink2);font-weight:700;font-size:14px}
+.stars{display:inline-flex;gap:2px;color:var(--gold)}
+.stars .ico{width:16px;height:16px}
+.stars .off{color:#cdbfae}
+
+/* ---------- case ---------- */
+#case{background:var(--cream)}
+.tabs{display:flex;gap:8px;padding:10px calc(14px + var(--sar)) 10px calc(14px + var(--sal));background:#ead9bb;border-bottom:var(--b) solid var(--ink);overflow-x:auto;flex:none}
+.tab{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;min-height:46px;border:var(--b) solid var(--ink);background:var(--paper);
+  font-family:"Handjet";font-weight:700;font-size:18px;white-space:nowrap;position:relative}
+.tab .ico{width:20px;height:20px}
+.tab.on{background:var(--ink);color:var(--gold)}
+.tab .dot{position:absolute;top:-7px;right:-7px;width:14px;height:14px;background:var(--wine);border:2px solid var(--ink)}
+.case-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:18px calc(18px + var(--sar)) calc(100px + var(--sab)) calc(18px + var(--sal))}
+.wrap{max-width:1120px;margin:0 auto}
+.fab{position:absolute;right:calc(20px + var(--sar));bottom:calc(20px + var(--sab));z-index:6}
+.fab .ico{width:22px;height:22px}
+
+.dos{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start}
+.dos .intro p{margin:0 0 10px;font-size:19px}
+.casehead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.casehead h3{font-size:26px}
+.tag{display:inline-block;padding:2px 8px;border:2px solid var(--ink);font-family:"Handjet";font-size:15px;background:var(--rose)}
+.rule{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:12px;background:#f3e2bf;border:2px dashed var(--ink)}
+.rule .ico{width:26px;height:26px;color:var(--wine);margin-top:2px}
+.rule b{font-family:"Handjet";font-size:18px;display:block}
+.sus-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sus{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px;border:2px solid var(--ink);background:#fff}
+.sus canvas{width:84px;height:112px}
+.sus h4{font-size:17px;line-height:1.1;margin-top:4px}
+.sus small{color:var(--ink2);font-weight:700;font-size:13px;line-height:1.2;display:block;margin:3px 0 6px}
+.trait{display:inline-block;margin:2px;padding:1px 7px;background:#f3e2bf;border:2px solid var(--ink);font-size:13px;font-weight:800}
+.objs{display:flex;flex-wrap:wrap;gap:10px}
+.obj{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border:2px solid var(--ink);background:#fff;font-weight:800;font-size:16px}
+.obj canvas{width:36px;height:36px;background:#f3e2bf;border:2px solid var(--ink)}
+.sec-t{font-size:20px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+
+.scene-box{position:relative;width:100%;max-width:1060px;margin:0 auto;aspect-ratio:200/112;border:var(--b) solid var(--ink);box-shadow:var(--sh);background:#000;overflow:hidden}
+.scene-box canvas{position:absolute;inset:0;width:100%;height:100%}
+.hs{position:absolute;outline:none}
+.hs::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;
+  background:conic-gradient(from 45deg,transparent 0 12.5%,#fff 0 25%,transparent 0 37.5%,#fff 0 50%,transparent 0 62.5%,#fff 0 75%,transparent 0 87.5%,#fff 0);
+  opacity:0;animation:glint 5s steps(1) infinite;animation-delay:var(--d,0s);pointer-events:none}
+.hs.found::after{display:none}
+.hs .ok{position:absolute;right:-4px;top:-4px;width:24px;height:24px;background:var(--sage);border:2px solid var(--ink);display:none;align-items:center;justify-content:center}
+.hs .ok .ico{width:14px;height:14px}
+.hs.found .ok{display:flex}
+.hs.clue.found .ok{background:var(--gold)}
+@keyframes glint{0%,88%{opacity:0;transform:scale(.4)}90%{opacity:1;transform:scale(1.2) rotate(20deg)}94%{opacity:.8;transform:scale(.9)}97%{opacity:0}}
+.det{position:absolute;width:9%;height:21.43%;z-index:2;pointer-events:none;transition:left linear;}
+.det .body{position:absolute;inset:0}
+.det canvas{position:absolute;inset:0;width:100%;height:100%}
+.det .bk{display:none}
+.det.back .fr{display:none}.det.back .bk{display:block}
+.det.flip .body{transform:scaleX(-1)}
+.det.walk .body{animation:detWalk .28s steps(2) infinite}
+@keyframes detWalk{50%{transform:translateY(-6%)}}
+.det.flip.walk .body{animation-name:detWalkF}
+@keyframes detWalkF{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-6%)}}
+.det .lens{position:absolute;width:44%;right:-30%;top:24%;display:none}
+.det .lens canvas{position:static;width:100%;height:auto}
+.det.look .lens{display:block;animation:lensScan .5s steps(3) infinite alternate}
+.det.flip .lens{right:auto;left:-30%}
+@keyframes lensScan{from{transform:translate(0,0)}to{transform:translate(8%,-18%) rotate(-8deg)}}
+.det.back.look .lens{display:none}
+.det.back.look .body{animation:detPeek .6s steps(2) 2 alternate}
+@keyframes detPeek{to{transform:translateY(-5%)}}
+.scene-tip{text-align:center;margin:14px auto 0;font-weight:800;color:var(--ink2);max-width:700px}
+
+.talk{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start}
+.talk-list{display:flex;flex-direction:column;gap:10px}
+.who{display:flex;align-items:center;gap:10px;padding:8px;border:var(--b) solid var(--ink);background:var(--paper);text-align:left;box-shadow:3px 3px 0 var(--ink)}
+.who canvas{width:42px;height:56px;flex:none}
+.who b{font-family:"Handjet";font-size:16px;line-height:1.1}
+.who.on{background:var(--ink);color:var(--gold)}
+.who .n{font-size:12px;font-weight:800;opacity:.75;display:block}
+.dlg{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:start}
+.dlg .port{background:#f3e2bf;border:var(--b) solid var(--ink);padding:8px;display:flex;justify-content:center}
+.dlg .port canvas{width:126px;height:168px}
+.bubble{position:relative;background:#fff;border:var(--b) solid var(--ink);padding:14px 16px;min-height:96px;font-size:19px;font-weight:700}
+.bubble::before{content:"";position:absolute;left:-14px;top:24px;border:7px solid transparent;border-right-color:var(--ink);border-width:7px 11px}
+.bubble .stamp{display:inline-flex;margin-top:10px}
+.qs{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.q{text-align:left;padding:10px 14px;border:var(--b) solid var(--ink);background:var(--paper);font-weight:800;font-size:17px;box-shadow:3px 3px 0 var(--ink);display:flex;gap:10px;align-items:center}
+.q:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.q.asked{background:#f3e2bf}
+.q .ico{width:18px;height:18px;color:var(--wine)}
+.stamp{font-family:"Handjet";font-weight:700;color:var(--wine);border:3px solid var(--wine);padding:2px 10px;transform:rotate(-4deg);display:inline-block;background:#fff5f2}
+
+.gridwrap{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
+.lg{display:grid;border:var(--b) solid var(--ink);background:var(--ink);gap:2px;width:max-content;box-shadow:var(--sh)}
+.lg > *{background:#fff;display:flex;align-items:center;justify-content:center;width:var(--cs);height:var(--cs)}
+.lg .lab{width:auto;min-width:150px;justify-content:flex-start;gap:6px;padding:0 8px;font-weight:800;font-size:15px;background:#f3e2bf;line-height:1.05}
+.lg .lab canvas{width:28px;height:28px;flex:none}
+.lg .lab .cat{width:27px;height:36px}
+.lg .hd{background:#f3e2bf;height:auto;min-height:var(--cs);padding:4px 0}
+.lg .hd canvas{width:34px;height:34px}
+.lg .hd .cat{width:30px;height:40px}
+.lg .void{background:var(--cream)}
+.lg .corner{background:var(--ink);color:var(--gold);font-family:"Handjet";font-size:13px;padding:4px;text-align:center;line-height:1.1}
+.lg .cell{color:var(--ink)}
+.lg .cell .ico{width:56%;height:56%}
+.lg .cell.x{color:var(--wine)}
+.lg .cell.o{background:#dff0e7;color:#2b7a55}
+.lg .bl{margin-left:3px}
+.lg .bt{margin-top:3px}
+.grid-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend .obj{font-size:14px;padding:3px 8px 3px 3px}
+.legend .obj canvas{width:26px;height:26px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toggle{display:inline-flex;align-items:center;gap:10px;font-weight:800}
+.sw{width:54px;height:30px;border:var(--b) solid var(--ink);background:#d9ccc0;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;background:var(--ink);transition:left .15s}
+.sw.on{background:var(--sage)}
+.sw.on::after{left:26px}
+
+.notes{display:flex;flex-direction:column;gap:10px}
+.note{display:flex;gap:12px;align-items:center;padding:10px 12px;background:#fff;border:2px solid var(--ink);font-weight:700;font-size:16px;line-height:1.3}
+.note canvas{width:40px;height:40px;flex:none;background:#f3e2bf;border:2px solid var(--ink)}
+.note.say{background:#fff9ec}
+.note .src{display:block;font-size:12px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.5px}
+.note.empty{justify-content:center;color:var(--ink2);border-style:dashed}
+
+/* ---------- overlays ---------- */
+.ov{position:absolute;inset:0;background:rgba(43,26,38,.62);display:none;align-items:center;justify-content:center;z-index:20;padding:calc(16px + var(--sat)) 16px calc(16px + var(--sab))}
+.ov.on{display:flex;animation:fade .2s both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{background:var(--paper);border:var(--b) solid var(--ink);box-shadow:8px 8px 0 var(--ink);width:min(620px,100%);max-height:100%;overflow:auto;padding:20px 22px;position:relative;animation:pop .28s steps(4) both}
+@keyframes pop{from{transform:scale(.85)}to{transform:none}}
+.modal h3{font-size:24px;margin-bottom:10px;padding-right:50px}
+.modal .x{position:absolute;right:12px;top:12px}
+.modal .big{display:flex;justify-content:center;margin:6px 0 14px}
+.modal .big canvas{width:120px;height:120px;background:#f3e2bf;border:var(--b) solid var(--ink)}
+.modal p{font-size:19px;margin:0 0 12px;font-weight:700}
+.modal .act{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.clue-box{border:2px dashed var(--wine);background:#fff5f2;padding:10px 12px;font-weight:800;color:var(--wine2);margin:6px 0 12px;display:flex;gap:10px;align-items:center}
+.lens-anim{animation:lens .5s steps(5) both}
+@keyframes lens{from{transform:scale(.3) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+
+.panel{position:absolute;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--cream);border-left:var(--b) solid var(--ink);z-index:30;
+  transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column}
+.panel.on{transform:none}
+.panel .hdr{justify-content:space-between}
+.panel-body{flex:1;overflow:auto;padding:16px 18px calc(20px + var(--sab));display:flex;flex-direction:column;gap:14px}
+.panel .card{padding:14px}
+.panel h4{font-size:19px;margin-bottom:8px}
+.panel p,.panel li{font-size:16px;font-weight:700;margin:0 0 6px}
+.panel ol{margin:0;padding-left:22px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:2px dashed #d9c7a8;font-weight:800}
+.setrow:last-child{border:0}
+.setrow span{display:flex;align-items:center;gap:10px}
+.setrow .ico{width:20px;height:20px}
+.gh{display:flex;align-items:center;gap:10px;justify-content:center;text-decoration:none;color:var(--ink)}
+.gh .ico{color:var(--gold)}
+.scrim{position:absolute;inset:0;background:rgba(43,26,38,.45);z-index:29;display:none}
+.scrim.on{display:block}
+
+.cut{position:absolute;inset:0;z-index:25;display:none;background:linear-gradient(#3b2438 0 60%,#2a1a26);color:var(--cream)}
+.cut.on{display:flex;flex-direction:column;justify-content:flex-end;animation:fade .3s both}
+.cut .stage{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:40px;padding:calc(30px + var(--sat)) 20px 0}
+.cut .stage canvas{width:150px;height:200px}
+.cut .stage .lamp{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,rgba(224,163,58,.28),transparent 60%);pointer-events:none}
+.cut .box{margin:0 auto calc(22px + var(--sab));width:min(900px,calc(100% - 32px));background:var(--paper);color:var(--ink);border:var(--b) solid var(--cream);box-shadow:6px 6px 0 #000;padding:18px 20px;position:relative}
+.cut .box .nm{position:absolute;top:-20px;left:16px;background:var(--wine);color:#fff;border:var(--b) solid var(--cream);padding:2px 12px;font-family:"Handjet";font-size:18px}
+.cut .box p{margin:6px 0 14px;font-size:20px;font-weight:700;min-height:90px}
+.cut .act{display:flex;justify-content:space-between;align-items:center}
+.cut .prog{font-family:"Handjet";color:var(--ink2)}
+.caret::after{content:"▌";animation:blink .8s steps(1) infinite;color:var(--wine)}
+@keyframes blink{50%{opacity:0}}
+
+.acc-row{margin-bottom:14px}
+.acc-row h4{font-size:18px;margin-bottom:8px}
+.acc-opts{display:flex;gap:10px;flex-wrap:wrap}
+.acc-opt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:var(--b) solid var(--ink);background:#fff;min-width:96px;font-weight:800;font-size:14px;line-height:1.1;text-align:center;box-shadow:3px 3px 0 var(--ink)}
+.acc-opt canvas{width:44px;height:44px}
+.acc-opt canvas.cat{width:42px;height:56px}
+.acc-opt.on{background:var(--ink);color:var(--gold);transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.warn{background:#fff1d6;border:2px dashed var(--gold);padding:8px 12px;font-weight:800;margin-bottom:12px}
+.shake{animation:shake .4s steps(6)}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+#result{background:var(--ink);color:var(--cream)}
+.res{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:calc(30px + var(--sat)) 20px calc(30px + var(--sab))}
+.res-in{max-width:900px;width:100%;display:grid;grid-template-columns:220px 1fr;gap:26px;align-items:center}
+.res-cat{position:relative;display:flex;justify-content:center}
+.res-cat canvas{width:180px;height:240px}
+.res-stamp{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-12deg);font-family:"Handjet";font-size:28px;font-weight:700;
+  color:var(--wine);background:var(--paper);border:5px solid var(--wine);padding:6px 14px;white-space:nowrap;animation:stampIn .45s cubic-bezier(.2,1.6,.5,1) .3s both}
+@keyframes stampIn{from{transform:translate(-50%,-50%) rotate(-12deg) scale(3);opacity:0}to{transform:translate(-50%,-50%) rotate(-12deg);opacity:1}}
+.res h2{font-size:36px;color:var(--gold);margin-bottom:10px}
+.res p{font-size:19px;font-weight:700;margin:0 0 14px}
+.res .card{color:var(--ink)}
+.bigstars{display:flex;gap:10px;margin:6px 0 14px}
+.bigstars .ico{width:44px;height:44px;color:#5a4458}
+.bigstars .ico.on{color:var(--gold);animation:starPop .4s steps(4) both}
+@keyframes starPop{from{transform:scale(0) rotate(-90deg)}to{transform:none}}
+.toast{position:absolute;left:50%;bottom:calc(26px + var(--sab));transform:translate(-50%,40px);background:var(--ink);color:var(--cream);border:var(--b) solid var(--gold);
+  padding:10px 18px;font-weight:800;z-index:50;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.hearts{position:absolute;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.hearts i{position:absolute;bottom:-40px;width:26px;height:26px;animation:heart 2.6s linear both}
+@keyframes heart{to{transform:translateY(-110vh) rotate(25deg);opacity:.2}}
+
+.set-ov{z-index:30}
+.setwin{background:var(--cream);border:4px solid var(--ink);box-shadow:10px 10px 0 #000;width:min(820px,100%);height:min(680px,100%);display:flex;flex-direction:column;animation:pop .28s steps(4) both}
+.setbar{display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--gold);padding:10px 12px 10px 16px}
+.setbar > .ico{width:28px;height:28px}
+.setbar h2{flex:1;font-size:30px;color:var(--cream)}
+.setmain{flex:1;display:grid;grid-template-columns:220px 1fr;min-height:0}
+.setnav{background:#ead9bb;border-right:3px solid var(--ink);padding:14px;display:flex;flex-direction:column;gap:10px}
+.setnav button{display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:52px;border:3px solid var(--ink);background:var(--paper);font-family:"Handjet";font-size:24px;font-weight:700;text-align:left;box-shadow:3px 3px 0 var(--ink)}
+.setnav button.on{background:var(--ink);color:var(--gold);transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.setnav .ico{width:22px;height:22px}
+.setbody{overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:16px}
+.sgrp{background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:4px 16px}
+.sgrp h4{font-size:24px;margin:10px 0 4px}
+.sgrp p,.sgrp li{font-weight:700;font-size:16px;margin:8px 0}
+.sgrp ol{padding-left:22px;margin:4px 0 8px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:2px dashed #d9c7a8;font-weight:800;font-size:18px}
+.srow:last-child{border-bottom:0}
+.srow > span{display:flex;align-items:center;gap:10px}
+.srow > span .ico{width:20px;height:20px;color:var(--wine)}
+.srow.col{flex-direction:column;align-items:stretch}
+.rng{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;margin:0}
+.rng::-webkit-slider-runnable-track{height:14px;background:repeating-linear-gradient(90deg,#e5d6bd 0 10px,#d8c4a2 10px 12px);border:3px solid var(--ink)}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:32px;background:var(--ginger);border:3px solid var(--ink);margin-top:-12px;box-shadow:3px 3px 0 var(--ink)}
+.rng::-moz-range-track{height:8px;background:#e5d6bd;border:3px solid var(--ink)}
+.rng::-moz-range-thumb{width:22px;height:28px;background:var(--ginger);border:3px solid var(--ink);border-radius:0}
+.seg{display:flex;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.seg button{flex:1;padding:10px 6px;min-height:48px;font-family:"Handjet";font-weight:700;font-size:21px;background:var(--paper);border-right:3px solid var(--ink)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:var(--gold)}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+.lang{display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 10px;border:3px solid var(--ink);background:var(--paper);box-shadow:4px 4px 0 var(--ink);font-weight:800;font-size:17px}
+.lang b{font-family:"Handjet";font-size:40px;line-height:1}
+.lang.on{background:var(--ink);color:var(--gold);transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.setfoot{display:flex;justify-content:flex-end;padding:12px 16px;border-top:3px solid var(--ink);background:#ead9bb}
+.noglint .hs::after{display:none}
+.rainfx{position:absolute;pointer-events:none;overflow:hidden;z-index:1;
+  background-image:radial-gradient(1px 6px at 30% 40%,rgba(235,246,255,.85) 98%,transparent),radial-gradient(1px 5px at 70% 70%,rgba(235,246,255,.7) 98%,transparent);
+  background-size:17px 29px,23px 41px;animation:rainMove .55s linear infinite}
+.rainfx.soft{opacity:.55}
+@keyframes rainMove{to{background-position:-4px 29px,-5px 41px}}
+@media (prefers-reduced-motion:reduce){.rainfx{animation:none}}
+@media (max-width:640px){.setmain{grid-template-columns:1fr;grid-template-rows:auto 1fr}.setnav{flex-direction:row;border-right:0;border-bottom:3px solid var(--ink);padding:10px}.setnav span{display:none}.setnav button{justify-content:center;flex:1}.setwin{height:100%}.setbar h2{font-size:26px}}
+/* ---------- responsive ---------- */
+@media (max-width:980px){
+  .map-body{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto}
+  .case-list{overflow:visible}
+  .dos{grid-template-columns:1fr}
+  .gridwrap{grid-template-columns:1fr}
+  .lg{margin:0 auto}
+}
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;gap:26px}
+  .hero-text{text-align:left}
+  .hero-wrap{align-items:flex-start;overflow:auto}
+  .talk{grid-template-columns:1fr}
+  .talk-list{flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .who{flex:none}
+  .res-in{grid-template-columns:1fr;text-align:center}
+  .bigstars{justify-content:center}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .tab span{display:none}
+  .tab{padding:8px 12px}
+  .dlg{grid-template-columns:1fr}
+  .dlg .port{display:none}
+  .bubble::before{display:none}
+  .hdr h2{font-size:18px}
+  .lg .lab{min-width:84px;font-size:12px;padding:0 4px}.lg .lab .cat{width:21px;height:28px}.lg .lab canvas{width:22px;height:22px}.lg .hd canvas{width:26px;height:26px}
+  .fab{left:calc(16px + var(--sal));right:calc(16px + var(--sar))}
+  .fab .btn{width:100%}
+  .chip{font-size:15px;padding:3px 7px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TITLE -->
+  <section class="screen" id="title">
+    <div class="hdr"><button class="ibtn" data-act="panel"></button></div>
+    <div class="hero-wrap">
+      <div class="hero">
+        <div class="hero-text">
+          <span class="kick" data-t="kick"></span>
+          <h1><b data-t="gameName" style="font-weight:inherit"></b><span data-t="sub"></span></h1>
+          <p data-t="heroP"></p>
+          <div class="hero-btns">
+            <button class="btn" id="btnPlay"></button>
+            <button class="btn alt" data-act="map"></button>
+          </div>
+        </div>
+        <div class="hero-art" id="heroArt"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="screen" id="map">
+    <div class="hdr">
+      <button class="ibtn" data-act="title"></button>
+      <h2 data-t="mapTitle"></h2>
+      <span class="chip" id="mapStars"></span>
+      <button class="ibtn" data-act="panel"></button>
+    </div>
+    <div class="map-body">
+      <div class="map-box" id="mapBox"><canvas class="px" id="mapCv" width="160" height="100"></canvas></div>
+      <div class="case-list" id="caseList"></div>
+    </div>
+  </section>
+
+  <!-- CASE -->
+  <section class="screen" id="case">
+    <div class="hdr">
+      <button class="ibtn" data-act="map"></button>
+      <h2 id="caseTitle"></h2>
+      <span class="chip" id="clueChip"></span>
+      <button class="ibtn" id="btnHint"></button>
+      <button class="ibtn" data-act="panel"></button>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="case-body" id="caseBody"></div>
+    <div class="fab"><button class="btn wine" id="btnAccuse"></button></div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="result">
+    <div class="res"><div class="res-in" id="resIn"></div></div>
+  </section>
+
+  <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+  <div class="cut" id="cut"></div>
+  <div class="ov set-ov" id="setOv"><div class="setwin" id="setWin"></div></div>
+  <div class="toast" id="toast"></div>
+  <div class="hearts" id="hearts"></div>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   CONFIG — тут можна вписати ім'я для пасхалок
+   ========================================================= */
+const CONFIG = {
+  herName: '',          // ← впиши ім'я дівчини, наприклад: 'Марічка'
+  github: 'https://github.com/whyuxavier/cat-detective'
+};
+const HN = () => (CONFIG.herName || '').trim();
+
+/* =========================================================
+   STORAGE
+   ========================================================= */
+const KEY = 'sherlock-murz-v1';
+let S = load();
+function load(){
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+  if(!d || typeof d !== 'object') d = {};
+  const nl=(navigator.language||'uk').toLowerCase();
+  return { sound: d.sound !== false, music: d.music !== false, auto: d.auto !== false, xmas: d.xmas !== false, rain: d.rain !== false, glint: d.glint !== false,
+           lang: (d.lang==='en'||d.lang==='uk') ? d.lang : 'uk',
+           vm: typeof d.vm==='number'?d.vm:.7, vs: typeof d.vs==='number'?d.vs:.8, ts: [0,1,2].includes(d.ts)?d.ts:1,
+           cases: (d.cases && typeof d.cases === 'object') ? d.cases : {} };
+}
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function cs(id){
+  if(!S.cases[id]) S.cases[id] = {found:[],heard:[],grid:{},hints:0,wrong:0,solved:false,stars:0,intro:false};
+  return S.cases[id];
+}
+
+/* =========================================================
+   PIXEL ART
+   ========================================================= */
+const IPAL = {k:'#2a1a26',w:'#fffaf0',y:'#e8b23a',o:'#e8832a',r:'#c8323f',b:'#3e6fa8',l:'#9fd0e8',g:'#5e9e5a',
+  n:'#8a5a34',m:'#c99a62',s:'#9aa0a8',d:'#5b6068',p:'#f2a0b0',v:'#8a5aa8',c:'#f3e2bf',t:'#4fa59a'};
+const ICONS = {
+ pin:["..........","..........","..kkkkkk..","kkmmmmmmkk","nkmmmmmmkn","kkmccmmmkk","..kkkkkk..","..........","..........",".........."],
+ basket:["..........","...kkkk...","..k....k..","..k....k..","kkkkkkkkkk","kmnmnmnmnk","knmnmnmnmk","kmnmnmnmnk",".knmnmnmk.","..kkkkkk.."],
+ umbrella:["....kk....","..kkrrkk..",".krrrrrrk.","krrwrrwrrk","kkkkkkkkkk","....k.....","....k.....","....k.....","....k..k..",".....kk..."],
+ brush:["........kk",".......knk","......knk.",".....knk..","....knk...","...kmk....","..kssk....",".kbbk.....","kbbk......","kk........"],
+ flashlight:["..........",".......y.y","kkkkkk.yy.","ksssskkyyy","ksssskkyyy","kkkkkk.yy.",".......y.y","..........","..........",".........."],
+ rope:["..........","...kkkk...",".kkmnmnkk.","kmk....kmk","kn.kkkk.nk","km.kmnk.mk","kn.kkkk.nk","kmk....kmk",".kkmnmnkk.","...kkkk..."],
+ cream:["..........","...kgkk...","..kwwwwk..","..kwwwwkk.",".kwwwwwkwk",".kwwwwwkwk",".kwwwwwkk.",".kwwwwwk..","..kwwwk...","...kkk...."],
+ candle:["y...y...y.","o...o...o.","k...k...k.","w...w...w.","w...w...w.","kyyyyyyyk.","....y.....","....y.....","...yyy....","..kkkkk..."],
+ scarf:["..........","..pppppp..",".pvpvpvpp.",".pp....pp.",".pp....pp.",".pvp..pvp.","..pp...pp.","..pv...pv.","..pp...ppp","..p.p....."],
+ fish:["..........","..........","..kkkkk..k",".kbbbbbkkk","kwkbblbbbk","kbbbbbbkkk",".klllllk.k","..kkkkk...","..........",".........."],
+ oar:["kk........","knk.......",".knk......","..knk.....","...knk....","....kmmk..","....kmmmk.",".....kmmmk","......kmmk",".......kk."],
+ anchor:["....kk....","...k..k...","....kk....","..kkddkk..","....dd....","....dd....","k...dd...k","dk..dd..kd",".dddddddd.","..dd..dd.."],
+ net:["..........","nknknknkn.","k.k.k.k.k.","nknknknkn.","k.k.k.k.k.","nknknknkn.","k.k.k.k.k.","nknknknkn.","..........",".........."],
+ bottle:["....kk....","....yy....","....kk....","...kggk...","..kggggk..","..kgwwgk..","..kgwwgk..","..kggggk..","..kggggk..","..kkkkkk.."],
+ powder:["..........","...kkkk...","..kllllk..",".kllwlllk.",".kllllllk.","kkkkkkkkkk","kppppppppk","kpyppppypk",".kkkkkkkk.",".........."],
+ cord:["...rr.....","..r..r....","..r...r...","...r...r..","....r..r..",".......r..","......kyk.","......yyy.","......yyy.","......y.y."],
+ metronome:["....kk....","...k.dk...","...k.dk...","..kn.dnk..","..knndnk..","..kn.dnk..",".knnnnnnk.",".kmmmmmmk.","knnnnnnnnk","kkkkkkkkkk"],
+ bow:["k.........",".kc.......","..kc......","...kc.....","....kc....",".....kc...","......kc..",".......kc.","........kn",".........n"],
+ vitrine:["kkkkkkkkkk","kllllllllk","klwlllyllk","kllllyyylk","kkkkkkkkkk","kmmmmmmmmk","kmnmmmmnmk","kmmmmmmmmk","kmmmmmmmmk","kkkkkkkkkk"],
+ kitchen:["..s.s.s...",".s.s.s....","..........",".kkkkkkkk.","kdkddddkdk",".kddddddk.",".kddddddk.",".kddddddk.","..kkkkkk..",".........."],
+ yard:["...kkkk...","..kggggk..",".kggggggk.","kggggggggk","kgggggggk.",".kggggggk.","..kkkkkk..","....nn....","....nn....","..kkkkkk.."],
+ gallery:["kkkkkkkkkk","kyyyyyyyyk","kykkkkkkyk","kyklllwkyk","kykllllkyk","kykggglkyk","kykggggkyk","kykkkkkkyk","kyyyyyyyyk","kkkkkkkkkk"],
+ stairs:["........kk","........mk","......kkmk","......mmmk","....kkmmmk","....mmmmmk","..kkmmmmmk","..mmmmmmmk","kkmmmmmmmk","kkkkkkkkkk"],
+ garden:["..........","...r...r..","..rkr.rkr.","...g...g..","..kgggggk.",".kggrgggk.","kgggggrggk","kggggggggk",".kkkkkkkk.",".........."],
+ cloche:["....kk....","...kyyk...","..kssssk..",".ksswsssk.","ksswsssssk","kssssssssk","kkkkkkkkkk","kwwwwwwwwk",".kkkkkkkk.",".........."],
+ tower:["....k.....","....n.....","...kdk....","...dkd....","..kdkdk...","..dkdkd...",".kkkkkkk..",".d.....d..","d.......d.","kk.....kk."],
+ lift:["kkkkkkkkkk","k...yy...k","k..yyyy..k","kkkkkkkkkk","kssskksssk","kssskksssk","kssskksssk","kssskksssk","kssskksssk","kkkkkkkkkk"],
+ wheel:["....n.....",".n.knk.n..","..knnnk...",".kn.n.nk..","nnnnynnnn.",".kn.n.nk..","..knnnk...",".n.knk.n..","....n.....",".........."],
+ cabin:["..kkkkkk..",".knnnnnnk.",".knkkkknk.",".knkllknk.",".knkllknk.",".knkkkknk.",".knnnnnnk.",".knnnnynk.",".knnnnnnk.",".kkkkkkkk."],
+ prow:["...k......","...krr....","...krrr...","...k......","...k......","kkkkkkkkkk","knnnnnnnk.",".knnnnnk..","..knnnk...","llllllllll"],
+ curtain:["kkkkkkkkkk","krrryyrrrk","krrk..krrk","krk....krk","krk....krk","krk....krk","krk....krk","krrk..krrk","kmmmmmmmmk","kkkkkkkkkk"],
+ mirror:["y.y.y.y.y.","kkkkkkkkkk","kllllllllk","kllwlllllk","kllllllllk","klllllwllk","kkkkkkkkkk","..knnnnk..","..kn..nk..","..kk..kk.."],
+ music:["....kkkkk.","....kkkkk.","....k...k.","....k...k.","....k...k.","..kkk.kkk.",".kkkk.kkkk",".kkk..kkk.","..........",".........."],
+ mask:["..........","..........",".kkkkkkkk.","kwwwwwwwwk","kwkkwwkkwk","kwkkwwkkwk",".kwwwwwwk.","..kwkkwk..","...kkkk...",".........."],
+ cake:["..........","....y.....","....k.....","..kpppppk.",".kpwpwpwpk",".kpppppppk",".kwwwwwwwk",".kpppppppk","kkkkkkkkkk",".........."],
+ plate:["..........","..........","..........","...c.m....","..m.c..m..","kkkkkkkkkk",".kwwwwwwk.","..kkkkkk..","..........",".........."],
+ croissant:["..........","..........","...kkkk...",".kkyoyokk.","kyoyyoyoyk","koyk..kyok","kk......kk","..........","..........",".........."],
+ note:["..........",".kkkkkkk..",".kwwwwwkk.",".kwkkkwwk.",".kwwwwwwk.",".kwkkkkwk.",".kwwwwwwk.",".kwkkkwwk.",".kwwwwwwk.",".kkkkkkkk."],
+ glass:["..kkkkk...","..kyyyk...","..kyyyk...","...kyk....","....k.....","....k.....","....k.....","..kkkkk...","..........",".........."],
+ buoy:["..kkkkkk..",".krrwwrrk.","krk....krk","kwk....kwk","kwk....kwk","krk....krk",".krrwwrrk.","..kkkkkk..","..........",".........."],
+ lantern:["...kkkk...","....kk....","..kkkkkk..","..kyyyyk..","..kyooyk..","..kyooyk..","..kyyyyk..","..kkkkkk..","...kkkk...",".........."],
+ gull:["..........","..........","kk......kk",".kk.kk.kk.","..kkwwkk..","...kwwk...","....ko....","..........","..........",".........."],
+ rose:["...rrr....","..rrkrr...","..rkrrr...","...rrr....","....g.gg..","....gg....","....g.....","...gg.....","....g.....","....g....."],
+ paw:["..mm..mm..","..mm..mm..","mm......mm","mm..mm..mm","...mmmm...","..mmmmmm..",".mmmmmmmm.",".mmmmmmmm.","..mmmmmm..",".........."],
+ lens:["..yyyy....",".yllllyy..","ylwllllyy.","yllllllly.","yllllllly.",".yllllyy..","..yyyynn..","......nn..",".......nn.","........n."],
+ heart:["..........",".rr...rr..","rrrr.rrrr.","rrrrrrrrr.","rrrrrrrrr.",".rrrrrrr..","..rrrrr...","...rrr....","....r.....",".........."]
+};
+const MONO = {
+ burger:["..........","xxxxxxxxxx","xxxxxxxxxx","..........","xxxxxxxxxx","xxxxxxxxxx","..........","xxxxxxxxxx","xxxxxxxxxx",".........."],
+ back:["..........","...x......","..xx......",".xxxxxxxxx","xxxxxxxxxx",".xxxxxxxxx","..xx......","...x......","..........",".........."],
+ close:["xx......xx","xxx....xxx",".xxx..xxx.","..xxxxxx..","...xxxx...","...xxxx...","..xxxxxx..",".xxx..xxx.","xxx....xxx","xx......xx"],
+ bulb:["...xxxx...","..x....x..",".x......x.",".x......x.",".x......x.","..x....x..","...x..x...","...xxxx...","...xxxx...","....xx...."],
+ star:["....xx....","....xx....","...xxxx...","xxxxxxxxxx",".xxxxxxxx.","..xxxxxx..","..xxxxxx..",".xxx..xxx.",".xx....xx.","x........x"],
+ play:[".x........",".xxx......",".xxxxx....",".xxxxxxx..",".xxxxxxxxx",".xxxxxxx..",".xxxxx....",".xxx......",".x........",".........."],
+ pin:["...xxxx...","..xxxxxx..",".xxx..xxx.",".xx....xx.",".xxx..xxx.","..xxxxxx..","..xxxxxx..","...xxxx...","....xx....","....xx...."],
+ lock:["...xxxx...","..x....x..","..x....x..","..x....x..","xxxxxxxxxx","xxxxxxxxxx","xxxx..xxxx","xxxx..xxxx","xxxxxxxxxx","xxxxxxxxxx"],
+ folder:["..........","xxxx......","x...x.....","xxxxxxxxxx","x........x","x........x","x........x","x........x","xxxxxxxxxx",".........."],
+ lens:["..xxxx....",".x....x...","x......x..","x......x..","x......x..",".x....x...","..xxxxxx..","......xxx.",".......xxx","........xx"],
+ talk:["xxxxxxxxxx","x........x","x.xxxxxx.x","x........x","x.xxxx...x","x........x","xxxxxxxxxx","..xx......",".xx.......","x........."],
+ grid:["xxxxxxxxxx","x..x..x..x","x..x..x..x","xxxxxxxxxx","x..x..x..x","x..x..x..x","xxxxxxxxxx","x..x..x..x","x..x..x..x","xxxxxxxxxx"],
+ book:["xxxxxxxxx.","x.x.....x.","x.x.xxx.x.","x.x.....x.","x.x.xxx.x.","x.x.....x.","x.x.xxx.x.","x.x.....x.","xxxxxxxxx.",".........."],
+ paw:["..xx..xx..","..xx..xx..","xx......xx","xx..xx..xx","...xxxx...","..xxxxxx..",".xxxxxxxx.",".xxxxxxxx.","..xxxxxx..",".........."],
+ sound:["....x.....","...xx..x..","xxxxx...x.","xxxxx.x.x.","xxxxx.x.x.","xxxxx...x.","...xx..x..","....x.....","..........",".........."],
+ note:["....xxxxxx","....xxxxxx","....x....x","....x....x","....x....x","..xxx..xxx",".xxxx.xxxx",".xxx..xxx.","..........",".........."],
+ full:["xxx....xxx","x........x","x........x","..........","..........","..........","..........","x........x","x........x","xxx....xxx"],
+ trash:["...xxxx...","xxxxxxxxxx",".x......x.",".x.x..x.x.",".x.x..x.x.",".x.x..x.x.",".x.x..x.x.",".x......x.","..xxxxxx..",".........."],
+ check:["..........",".........x","........xx",".......xx.","x.....xx..","xx...xx...",".xx.xx....","..xxx.....","...x......",".........."],
+ gear:["....xx....",".x.xxxx.x.","..xxxxxx..",".xxx..xxx.","xxx....xxx","xxx....xxx",".xxx..xxx.","..xxxxxx..",".x.xxxx.x.","....xx...."],
+ globe:["..xxxxxx..",".x.x..x.x.","x..x..x..x","xxxxxxxxxx","x..x..x..x","xxxxxxxxxx","x..x..x..x",".x.x..x.x.","..xxxxxx..",".........."],
+ rain:["...xxxx...",".xxxxxxxx.","xxxxxxxxxx","xxxxxxxxxx","..........",".x..x..x..","x..x..x...","..........","..x..x..x.",".x..x..x.."],
+ next:["..........","x...x...xx","xx..xx..xx","xxx.xxx.xx","xxxxxxxxxx","xxx.xxx.xx","xx..xx..xx","x...x...xx","..........",".........."],
+ x:["..........",".xx....xx.","..xx..xx..","...xxxx...","....xx....","...xxxx...","..xx..xx..",".xx....xx.","..........",".........."],
+ info:["....xx....","....xx....","..........","...xxx....","....xx....","....xx....","....xx....","....xx....","...xxxx...",".........."],
+ hand:["..........","...xx.....","...xx.....","...xxxxxx.","xx.xxxxxxx","xxxxxxxxxx",".xxxxxxxxx","..xxxxxxx.","...xxxxx..",".........."]
+};
+function runsSVG(rows, colorOf){
+  let s=''; rows.forEach((r,y)=>{ let x=0; while(x<r.length){ const ch=r[x]; if(ch==='.'){x++;continue;}
+    let e=x; while(e<r.length && r[e]===ch) e++; const c=colorOf(ch); if(c) s+=`<rect x="${x}" y="${y}" width="${e-x}" height="1" fill="${c}"/>`; x=e; } });
+  return s;
+}
+function mono(name){
+  const r=MONO[name]; return `<svg class="ico" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">${runsSVG(r,()=> 'currentColor')}</svg>`;
+}
+function iconCanvas(name, pad=1){
+  const r=ICONS[name]||ICONS.note; const cv=document.createElement('canvas'); cv.className='px';
+  cv.width=10+pad*2; cv.height=10+pad*2; const c=cv.getContext('2d');
+  r.forEach((row,y)=>{ for(let x=0;x<row.length;x++){ const ch=row[x]; if(ch!=='.'){ c.fillStyle=IPAL[ch]||'#000'; c.fillRect(x+pad,y+pad,1,1);} } });
+  return cv;
+}
+function drawIcon(c,name,x,y,s=1){
+  const r=ICONS[name]; if(!r) return;
+  r.forEach((row,yy)=>{ for(let xx=0;xx<row.length;xx++){ const ch=row[xx]; if(ch!=='.'){ c.fillStyle=IPAL[ch]; c.fillRect(x+xx*s,y+yy*s,s,s);} } });
+}
+
+/* ----- cats ----- */
+const CAT_BASE = [
+"...k..........k...","..kfk........kfk..","..kpfk......kfpk..","..kpffkkkkkkffpk..",
+".kfffffdffdfffffk.",".kffffffffffffffk.",".kfffeeffffeefffk.",".kfffekffffekfffk.",
+".kffffffwwffffffk.",".kffffwwppwwffffk.","..kfffwkwwkwfffk..","...kkffwwwwffkk...",
+"....kfffwwfffk....","...kffffwwffffk...","..kfffffwwfffffk..","..kfffffwwfffffk.k",
+"..kfffffwwfffffkfk","..kffwwfwwfwwffkfk","..kkkkkkkkkkkkkkk."];
+const OVL = {
+ deerstalker:{y:3,r:["......KKKKKK......","....KCHCHCHCK.....".slice(0,18),"...KCHCHCHCHCK....".slice(0,18),"..KCHCHCHCHCHCK...".slice(0,18),".KCHCHCHCHCHCHCHK.",".KKKKKKKKKKKKKKKK.",".....KHHHHHHK....."]},
+ cape:{y:17,r:["...KGGGGwwGGGGK...","..KGGGGGwwGGGGGK..",".KGGGGGGwwGGGGGGK.",".KGCGCGG..GGCGCGK.",".KKKKKKK..KKKKKKK."]},
+ toque:{y:1,r:["......KKKKKK......",".....KWWWWWWK.....","....KWWWWWWWWK....","....KWWWWWWWWK....",".....KWWWWWWK.....",".....KWWWWWWK.....",".....KKKKKKKK....."]},
+ beret:{y:4,r:["........KK........",".....KKRRRRKK.....","...KKRRRRRRRRKK...","..KRRRRRRRRRRRRK..","...KKKKKKKKKKKK..."]},
+ tophat:{y:0,r:[".....KKKKKKKK.....",".....KDDDDDDK.....",".....KDDDDDDK.....",".....KDDDDDDK.....",".....KDDDDDDK.....",".....KRRRRRRK.....",".....KDDDDDDK.....","...KKKKKKKKKKKK..."]},
+ monocle:{y:10,r:["..........YYYY....","..........Y..Y....","..........YYYY....","...............Y.."]},
+ bowtie:{y:16,r:["......KK....KK....","......KRRKKRRK....","......KK....KK...."]},
+ flower:{y:5,r:["..VV..............",".VYV..............","..VV.............."]},
+ scarf:{y:16,r:["...KRRRRRRRRRRK...","...KRRRRRRRRRRK...","...........KRK....","...........KRK....","...........KKK...."]},
+ fishcap:{y:4,r:[".....KKKKKKKK.....","....KBBBBBBBBK....","...KBBBBBBBBBBK...","..KKKKKKKKKKKKKK.."]},
+ sailor:{y:5,r:[".....KKKKKKKK.....","....KWWWWWWWWK....","....KBBBBBBBBK....","...KKKKKKKKKKKK..."]},
+ kepi:{y:2,r:[".....KKKKKKKK.....",".....KBBBBBBK.....",".....KBBBBBBK.....",".....KYYYYYYK.....",".....KBBBBBBK.....","....KKKKKKKKKK....","....KKKKK........."]},
+ mask:{y:10,r:["...WWWWWWWWWWWW...","..WWW..WWWW..WWW..","..WWW..WWWW..WWW..","....WWWWWWWWWW...."]},
+ bow:{y:5,r:["...PP.PP..........","...PPKPP..........","...PP.PP.........."]},
+ glasses:{y:10,r:["....KKKK..KKKK....","....K..K..K..K....","....K..KKKK..K....","....KKKK..KKKK...."]}
+};
+const OPAL = {K:'#2a1a26',W:'#ffffff',H:'#6e4426',C:'#c48c52',G:'#8e5f38',R:'#c8323f',B:'#2e4a6b',Y:'#e0a33a',V:'#8a5aa8',P:'#f29ab0',D:'#26242c'};
+const CATPAL = {k:'#2a1a26',p:'#f2a0a8',e:'#5fae5a'};
+const catCache = new Map();
+function catGrid(look){
+  const g = Array.from({length:24},()=>Array(18).fill('.'));
+  CAT_BASE.forEach((r,i)=>{ for(let x=0;x<18;x++) g[i+5][x]=r[x]; });
+  if(look.back){ for(let y=5;y<24;y++) for(let x=0;x<18;x++){ const ch=g[y][x]; if(ch==='e'||ch==='p'||ch==='w') g[y][x]='f'; }
+    [[12,6],[12,12],[15,7],[15,10]].forEach(([y,x])=>g[y][x]='f'); }
+  (look.acc||[]).forEach(a=>{ const o=OVL[a]; o.r.forEach((r,i)=>{ for(let x=0;x<18;x++){ const ch=r[x]; if(ch && ch!=='.') g[o.y+i][x]=ch; } }); });
+  if(look.back) for(let y=17;y<22;y++) for(let x=0;x<18;x++) if(g[y][x]==='w'||(g[y][x]==='f'&&x>=8&&x<=9)) g[y][x]='G';
+  return g;
+}
+function catColor(look,ch){ return look[ch] || (ch>='A'&&ch<='Z' ? OPAL[ch] : CATPAL[ch]) || '#000'; }
+function catCanvas(look, cls){
+  const key=JSON.stringify(look); let src=catCache.get(key);
+  if(!src){ src=document.createElement('canvas'); src.width=18; src.height=24; const c=src.getContext('2d');
+    catGrid(look).forEach((row,y)=>row.forEach((ch,x)=>{ if(ch!=='.'){ c.fillStyle=catColor(look,ch); c.fillRect(x,y,1,1);} })); catCache.set(key,src); }
+  const cv=document.createElement('canvas'); cv.width=18; cv.height=24; cv.className='px cat'+(cls?' '+cls:'');
+  cv.getContext('2d').drawImage(src,0,0); return cv;
+}
+function catSVG(look,x0,y0){
+  const g=catGrid(look).map(r=>r.join(''));
+  return `<g transform="translate(${x0} ${y0})">${runsSVG(g,ch=>catColor(look,ch))}</g>`;
+}
+const LOOK = {
+ murz:{f:'#e8832a',d:'#c0601c',w:'#fbe8cf',e:'#5fae5a',acc:['cape','deerstalker']},
+ gaston:{f:'#8d939c',d:'#6c727b',w:'#dfe2e6',e:'#e8b23a',acc:['kepi']},
+ brioche:{f:'#f6f1e7',d:'#e3d8c6',w:'#ffffff',e:'#5b8fd6',acc:['toque']},
+ camembert:{f:'#a39e8a',d:'#6f6a58',w:'#ece7d6',e:'#d9b23a',acc:['beret'],R:'#3e6fa8'},
+ puff:{f:'#34323f',d:'#24222d',w:'#4a4858',e:'#e8c23a',p:'#b07080',acc:[]},
+ rouget:{f:'#f6f1e7',d:'#e3d8c6',w:'#ffffff',e:'#4fa59a',acc:['beret'],R:'#c8323f'},
+ graf:{f:'#9aa0aa',d:'#7c828c',w:'#cfd3d9',e:'#8a5aa8',acc:['monocle','bowtie'],R:'#e0a33a'},
+ felix:{f:'#ecdcc0',d:'#6b4a34',w:'#f5ecdc',e:'#4f8fe0',p:'#6b4a34',acc:['bowtie'],R:'#c8323f'},
+ tartar:{f:'#2e2c36',d:'#1f1d26',w:'#f5f3ee',e:'#9fd05a',acc:['toque']},
+ violette:{f:'#fbf8f2',d:'#ece5da',w:'#ffffff',e:'#9a6ad0',acc:['flower']},
+ gilles:{f:'#8f949c',d:'#6f747c',w:'#c9ccd2',e:'#c0c03a',acc:['tophat'],R:'#5a3a7a'},
+ benedict:{f:'#8a5a34',d:'#5e3a1e',w:'#efe2cc',e:'#7fb35a',acc:['bowtie'],R:'#2a1a26'},
+ lavande:{f:'#b9a9d2',d:'#9a88b8',w:'#eee6f6',e:'#5f9e8a',acc:['flower'],V:'#6a3a98'},
+ jacques:{f:'#2e2c36',d:'#1f1d26',w:'#4a4858',e:'#e8c23a',acc:['fishcap']},
+ marcel:{f:'#f4f1ea',d:'#2e2c36',w:'#ffffff',e:'#6a8ad0',acc:['scarf'],R:'#c8323f'},
+ tito:{f:'#a2a7ae',d:'#6c727b',w:'#e6e8eb',e:'#e0a33a',acc:['sailor']},
+ pointe:{f:'#fbf8f2',d:'#ece5da',w:'#ffffff',e:'#6aa0e0',acc:['bow']},
+ fortissimo:{f:'#2b2932',d:'#1c1a22',w:'#f3f1ec',e:'#e8c23a',acc:['bowtie'],R:'#c8323f'},
+ chignon:{f:'#f1e6d3',d:'#d07a2e',w:'#ffffff',e:'#4f9a6a',acc:['glasses','scarf'],R:'#e8b23a'},
+ masked:{f:'#4c4b56',d:'#383742',w:'#6a6976',e:'#e0e0e0',acc:['mask','tophat'],R:'#7a2a3a'}
+};
+
+/* =========================================================
+   CASES
+   ========================================================= */
+const CASES = [
+{ id:'croissant', title:'Золотий круасан', where:'Монмартр', diff:'Легка', scene:'bakery', pos:[104,20],
+  intro:[
+   'Мурзе, біда на Монмартрі! З вітрини пекарні «Вусата булка» зник Золотий круасан — головний приз конкурсу пекарів.',
+   'Уранці в пекарні були лише троє. Двері зачинені, вікна цілі. Злодій — хтось із них.',
+   'Огляньте пекарню, розпитайте підозрюваних і заповніть сітку. Хто стояв біля вітрини — той і взяв круасан.'],
+  rule:'truth', target:{type:'place',i:0}, goal:'Злодій — той, хто був біля вітрини.',
+  suspects:[
+   {name:'Мадам Бріош',role:'Пекарка, господиня «Вусатої булки»',look:'brioche',traits:['Біла шерсть','Пече з 4-ї ранку']},
+   {name:'Мсьє Камамбер',role:'Сировар із сусідньої крамниці',look:'camembert',traits:['Сіра смугаста шерсть','Пахне сиром']},
+   {name:'Малий Пуф',role:'Кошеня-розносник',look:'puff',traits:['Чорна шерсть','Наймолодший'],small:true}],
+  items:[{n:'Скалка',i:'pin'},{n:'Кошик',i:'basket'},{n:'Парасолька',i:'umbrella'}],
+  places:[{n:'Вітрина',i:'vitrine'},{n:'Кухня',i:'kitchen'},{n:'Подвір\'я',i:'yard'}],
+  hot:[
+   {id:'puddle',x:84,y:70,w:30,h:11,t:'Калюжка',i:'umbrella',text:'Під вітриною — калюжка дощової води. Тут хтось довго стояв із мокрою парасолькою.',clue:'Парасолька була біля вітрини.'},
+   {id:'pin',x:24,y:58,w:24,h:16,t:'Скалка',i:'pin',text:'На скалці — борошно й білі шерстинки. Нею місила тісто кішка з білою шерстю.',clue:'Скалку тримала кішка з білою шерстю.'},
+   {id:'umb',x:144,y:34,w:22,h:24,t:'Парасолька',i:'umbrella',text:'У стійці біля дверей — ще мокра парасолька. Фу! Вона пахне сиром.',clue:'Парасолька пахне сиром.'},
+   {id:'plate',x:106,y:20,w:20,h:12,t:'Тарілка з крихтами',i:'plate',text:'Хтось з\'їв еклер. Підозріло, але це не наша справа. Поки що.'},
+   {id:'cake',x:120,y:32,w:18,h:14,t:'Торт',i:'cake',egg:true},
+   {id:'win',look:'win',x:12,y:12,w:40,h:34,t:'Вікно на подвір\'я',i:'yard',text:'Надворі мрячить дощ. На подвір\'ї — стос порожніх кошиків з-під булочок.'}],
+  talk:[
+   {s:0,q:[{q:'Де ви були вранці?',a:'Біля печі, на кухні! Тісто не любить, коли його кидають, мсьє детектив.',clue:'була на кухні.'},
+           {q:'Що скажете про круасан?',a:'Я пекла його три дні! Позолота з меду й шафрану. Хто ж міг таке зробити…'}]},
+   {s:1,q:[{q:'Що ви робили в пекарні?',a:'О, я… просто милувався круасаном. Тобто випічкою. Загалом.'},
+           {q:'Ви щось бачили?',a:'Нічого! Я ж зовсім не дивився на вітрину. Зовсім-зовсім.'}]},
+   {s:2,q:[{q:'Що ти бачив?',a:'Я бачив тінь із парасолькою біля вітрини! Але хто це був — не роздивився.'},
+           {q:'Твоя парасолька?',a:'Я не ношу парасольок! Я ж кошеня — мене самого вітер носить.',clue:'не мав парасольки.'}]}],
+  sol:{it:[0,2,1],pl:[1,0,2]},
+  hints:['Почни з доказів: що стояло біля вітрини?','Відкрий «Справу» й подивись, хто з підозрюваних пахне сиром.','Той, у кого була парасолька, і стояв біля вітрини.'],
+  reveal:['Елементарно! Калюжка під вітриною — від мокрої парасольки. А парасолька пахне сиром, отже, вона Мсьє Камамбера.',
+   'Мадам Бріош весь ранок місила тісто на кухні зі скалкою, а Малий Пуф носив кошики на подвір\'ї.',
+   'Круасан знайшовся в сирній головці Камамбера: він хотів розгадати секрет золотої скоринки.']},
+
+{ id:'louvre', title:'Вкрадена Мона Мяуза', where:'Лувр', diff:'Легка', scene:'louvre', pos:[90,47],
+  intro:[
+   'Лувр у паніці! Зі стіни зникла «Мона Мяуза» — найзагадковіша усмішка в історії котячого мистецтва.',
+   'Музей уже зачинявся, коли це сталося. Усередині лишалися троє відвідувачів.',
+   'Картину зрізали з рами в галереї. Хто був у галереї — той і злодій.'],
+  rule:'truth', target:{type:'place',i:0}, goal:'Злодій — той, хто був у галереї.',
+  suspects:[
+   {name:'Мадемуазель Ружетт',role:'Художниця-початківиця',look:'rouget',traits:['Біла шерсть','Червоний берет']},
+   {name:'Граф де Пушок',role:'Колекціонер і сноб',look:'graf',traits:['Довга сіра шерсть','Монокль']},
+   {name:'Гід Фелікс',role:'Екскурсовод музею',look:'felix',traits:['Сіамський кіт','Знає кожен куточок']}],
+  items:[{n:'Пензлик',i:'brush'},{n:'Ліхтарик',i:'flashlight'},{n:'Мотузка',i:'rope'}],
+  places:[{n:'Галерея',i:'gallery'},{n:'Сходи',i:'stairs'},{n:'Сад Тюїльрі',i:'garden'}],
+  hot:[
+   {id:'frame',x:80,y:12,w:44,h:38,t:'Порожня рама',i:'rope',text:'Полотно акуратно зрізали. На краях рами — волокна від мотузки.',clue:'Мотузка була в галереї.'},
+   {id:'window',look:'win',x:142,y:8,w:52,h:62,t:'Вікно в сад',i:'garden',text:'У саду стоїть мольберт із недописаним етюдом. На лаві поруч — білі шерстинки.',clue:'Кішка з білою шерстю була в саду.'},
+   {id:'statue',x:4,y:40,w:28,h:52,t:'Статуя',i:'gallery',text:'Котяча Венера. Без лап, але з неймовірною гідністю.'},
+   {id:'broch',x:54,y:92,w:20,h:12,t:'Буклет',i:'note',text:'«Остання екскурсія — о 18:00». Внизу підпис: гід Фелікс.'},
+   {id:'plaque',x:90,y:50,w:24,h:9,t:'Табличка',i:'note',text:'«Не торкатися лапами». Хтось таки торкнувся.'}],
+  talk:[
+   {s:0,q:[{q:'Ви брали ліхтарик?',a:'Ліхтарик? Я малюю лише при денному світлі, мсьє!',clue:'не мала ліхтарика.'},
+           {q:'Що ви робили в музеї?',a:'Шукала натхнення. Мона Мяуза так загадково усміхається…'}]},
+   {s:1,q:[{q:'Мотузка — ваша?',a:'Мотузка?! Аристократ не торкається мотузок. Лише шовкових стрічок.',clue:'не мав мотузки.'},
+           {q:'Навіщо ви прийшли?',a:'Хотів купити Мону Мяузу. Музей відмовив. Яка нечемність.'}]},
+   {s:2,q:[{q:'Де ви були?',a:'Провів останню екскурсію о шостій, а далі… обходив зали, як завжди.'},
+           {q:'Що помітили?',a:'Нічого незвичного, мсьє детектив. Абсолютно нічого.'}]}],
+  sol:{it:[0,1,2],pl:[2,1,0]},
+  hints:['Що знайшли на рамі? Тепер ти знаєш, що було в галереї.','Хто міг сидіти на лаві в саду? Перевір кольори шерсті в «Справі».','Граф не мав мотузки, а Ружетт — ліхтарика. Що лишається кожному?'],
+  reveal:['Біла шерсть на лаві — Ружетт малювала в саду. Ліхтарик їй ні до чого, отже, в неї був пензлик.',
+   'Граф гидує мотузками, тож у нього ліхтарик — він блукав темними сходами.',
+   'Мотузка лишається Феліксу, а мотузка була в галереї. Гід знав музей як свої п\'ять пазурів. Мону Мяузу знайшли в його шафці, згорнуту рулетиком.']},
+
+{ id:'eiffel', title:'Остання вечеря барона', where:'Ейфелева вежа', diff:'Середня', scene:'eiffel', pos:[30,35],
+  intro:[
+   'Мурзе, цього разу все серйозно. На оглядовому майданчику Ейфелевої вежі знайшли барона Сметанка. Він більше не дихає.',
+   'Барон святкував день народження. На вежі лишалися четверо гостей — і в кожного був мотив: спадок, борги, образи.',
+   'Барона знайшли на майданчику. Хто був там — той і вбивця. А чим — підкаже сітка.'],
+  rule:'truth', target:{type:'place',i:1}, goal:'Вбивця — той, хто був на оглядовому майданчику.',
+  suspects:[
+   {name:'Шеф Тартар',role:'Особистий кухар барона',look:'tartar',traits:['Чорно-біла шерсть','Кухарський ковпак']},
+   {name:'Мадемуазель Віолетта',role:'Співачка кабаре',look:'violette',traits:['Біла пухнаста шерсть','Пишна зачіска']},
+   {name:'Племінник Жиль',role:'Єдиний спадкоємець',look:'gilles',traits:['Худий сірий кіт','Циліндр']},
+   {name:'Дворецький Бенедикт',role:'Служить барону 20 років',look:'benedict',traits:['Коричневий смугастий','Завжди в рукавичках']}],
+  items:[{n:'Підозрілі вершки',i:'cream'},{n:'Канделябр',i:'candle'},{n:'Шовковий шарф',i:'scarf'},{n:'Заморожена скумбрія',i:'fish'}],
+  places:[{n:'Ресторан',i:'cloche'},{n:'Майданчик',i:'tower'},{n:'Ліфт',i:'lift'},{n:'Сходи',i:'stairs'}],
+  hot:[
+   {id:'rail',x:90,y:50,w:24,h:14,t:'Перила',i:'scarf',text:'На перилах майданчика зачепилася рожева шовкова нитка. Від шарфа, не інакше.',clue:'Шовковий шарф був на майданчику.'},
+   {id:'lift',x:6,y:18,w:44,h:62,t:'Ліфт',i:'candle',text:'У кабіні ліфта — канделябр, заляпаний воском. На ньому чіткі відбитки рукавичок.',clue:'Канделябр був у ліфті. Його тримали в рукавичках.'},
+   {id:'stairs',x:152,y:74,w:44,h:36,t:'Сходи',i:'fish',text:'На сходах — риб\'яча луска й калюжка від льоду. Хтось ніс щось заморожене.',clue:'Заморожена скумбрія була на сходах.'},
+   {id:'outline',x:76,y:82,w:44,h:20,t:'Контур',i:'note',text:'Тут знайшли барона. Комісар уже обвів його крейдою. Поруч лежить баронів капелюх.'},
+   {id:'glass',x:124,y:62,w:22,h:16,t:'Келихи',i:'glass',text:'Два келихи. Один недопитий. Хтось дуже поспішав.'},
+   {id:'city',look:'win',x:60,y:30,w:44,h:18,t:'Нічний Париж',i:'tower',text:'Звідси видно весь Париж. І жодного свідка.'}],
+  talk:[
+   {s:0,q:[{q:'Вершки — ваші?',a:'Мої вершки найкращі в Парижі! Але отрута — не мій стиль, мсьє.'},
+           {q:'Що ви думали про барона?',a:'Він казав, що моя скумбрія пересолена. Але я не ображаюсь. Майже.'}]},
+   {s:1,q:[{q:'Ви виходили на майданчик?',a:'На майданчик? Там такий вітер, а в мене зачіска! Ні-ні-ні.',clue:'не була на майданчику.'},
+           {q:'Що вас пов\'язувало з бароном?',a:'Він обіцяв мені діамантове намисто. Тепер уже не подарує…'}]},
+   {s:2,q:[{q:'Де ви були?',a:'Я… дихав свіжим повітрям. Десь. Це важливо?'},
+           {q:'Спадок дістанеться вам?',a:'Дядечко лишив мені все. Який… сумний збіг.'}]},
+   {s:3,q:[{q:'Що ви бачили?',a:'Шеф Тартар не виходив із ресторану весь вечір — я чув, як він гримить каструлями.',clue:'Тартар був у ресторані.'},
+           {q:'Чому ви в рукавичках?',a:'Дворецький без рукавичок — як Париж без багетів, мсьє.'}]}],
+  sol:{it:[0,3,2,1],pl:[0,3,1,2]},
+  hints:['Почни з доказів: що знайшли на перилах, у ліфті та на сходах?','Рукавички — прикмета одного з підозрюваних. Перевір їхні картки.','Віолетта не була на майданчику. Хто тоді лишається?'],
+  reveal:['Нитка на перилах — шарф був на майданчику. Канделябр із відбитками рукавичок у ліфті — це дворецький Бенедикт.',
+   'Шеф Тартар не покидав ресторану, а там лишаються тільки вершки. Віолетта берегла зачіску й несла скумбрію сходами.',
+   'Отже, на майданчику з шовковим шарфом був племінник Жиль. Він дуже поспішав отримати спадок.']},
+
+{ id:'seine', title:'Туман над Сеною', where:'Сена', diff:'Складна', scene:'seine', pos:[55,63],
+  intro:[
+   'Світанок, густий туман над Сеною. На прогулянковому кораблі «Бонжур» знайшли капітана Сардіна. Без ознак життя.',
+   'На борту четверо пасажирів. І попереджаю, Мурзе: у цій справі вбивця бреше, а всі інші кажуть правду.',
+   'Капітана знайшли в каюті. Хто був у каюті — той і вбивця.'],
+  rule:'liar', target:{type:'place',i:1}, goal:'Вбивця — той, хто був у каюті.',
+  suspects:[
+   {name:'Мадам Лаванда',role:'Парфумерка',look:'lavande',traits:['Сиренева шерсть','Пахне лавандою']},
+   {name:'Рибалка Жак',role:'Рибалить у Сені 30 років',look:'jacques',traits:['Чорна шерсть','Морська кепка']},
+   {name:'Поет Марсель',role:'Пише вірші чорнилом',look:'marcel',traits:['Білий у чорні плями','Лапи в чорнилі']},
+   {name:'Юнга Тіто',role:'Наймолодший на борту',look:'tito',traits:['Сірий смугастий','Безкозирка'],small:true}],
+  items:[{n:'Весло',i:'oar'},{n:'Якірець',i:'anchor'},{n:'Рибальська сітка',i:'net'},{n:'Пляшка шампанського',i:'bottle'}],
+  places:[{n:'Палуба',i:'wheel'},{n:'Каюта',i:'cabin'},{n:'Ніс корабля',i:'prow'},{n:'Камбуз',i:'kitchen'}],
+  hot:[
+   {id:'port',look:'win',x:62,y:42,w:20,h:20,t:'Ілюмінатор каюти',i:'bottle',text:'Крізь скло видно: на підлозі каюти — зелені уламки й корок від шампанського.',clue:'Пляшка шампанського була в каюті.'},
+   {id:'net',x:162,y:48,w:32,h:22,t:'Ніс корабля',i:'net',text:'На носі корабля — мокра рибальська сітка, заплутана довкола кнехта.',clue:'Рибальська сітка була на носі корабля.'},
+   {id:'oar',x:120,y:34,w:26,h:34,t:'Весло',i:'oar',text:'На руків\'ї весла — свіжі чорнильні плями.',clue:'Весло тримали лапи в чорнилі.'},
+   {id:'buoy',x:86,y:44,w:16,h:16,t:'Рятувальний круг',i:'buoy',egg:true},
+   {id:'lant',x:102,y:12,w:16,h:16,t:'Ліхтар',i:'lantern',text:'Ліхтар ще теплий. Хтось погасив його на світанку.'},
+   {id:'gull',x:96,y:0,w:20,h:11,t:'Чайка',i:'gull',text:'Чайка дивиться на тебе з підозрою. Взаємно.'}],
+  talk:[
+   {s:0,q:[{q:'Де ви були на світанку?',a:'На палубі, звісно. Вдихала туман — він так пасує до лаванди.',clue:'була на палубі.'},
+           {q:'Ви знали капітана?',a:'Милий старий. Ми інколи сперечалися… про парфуми.'}]},
+   {s:1,q:[{q:'Що ви бачили?',a:'Якірець лежав на камбузі, біля каструль. Я ще об нього спіткнувся.',clue:'якірець був на камбузі.'},
+           {q:'Як риба?',a:'У тумані клює завжди. Як і неприємності.'}]},
+   {s:2,q:[{q:'Де був юнга?',a:'Тіто всю ніч був на камбузі — звідти пахло цибулею. Я навіть віршика склав.',clue:'Тіто був на камбузі.'},
+           {q:'Прочитаєте вірш?',a:'«О туман над Сеною, сірий, наче кіт…» Далі ще не придумав.'}]},
+   {s:3,q:[{q:'Де був Жак?',a:'Дядько Жак не відходив від носа корабля — рибалив до самого світанку!',clue:'Жак був на носі корабля.'},
+           {q:'Яким був капітан?',a:'Він учив мене в\'язати вузли. Я сумуватиму.'}]}],
+  sol:{it:[3,2,0,1],pl:[1,2,0,3]},
+  hints:['Вбивця бреше, решта — ні. Припусти, що бреше хтось один, і перевір, чи все сходиться.','Весло з чорнилом — чиє? Чи міг його власник бути в каюті, де пляшка?','Якщо збреше Жак, то Тіто теж мусить брехати. А брехун лише один.'],
+  reveal:['Весло в чорнилі — поета Марселя, тож у каюті з пляшкою його не було.',
+   'Якби брехав Жак, то брехав би й Тіто, а брехун лише один. Те саме з Тіто й Марселем. Отже, бреше Лаванда.',
+   'Палубу займав Марсель із веслом, а Лаванда була в каюті з пляшкою шампанського. Капітан відмовився продати їй рецепт «Аромату туману».']},
+
+{ id:'opera', title:'Привид Опери', where:'Опера Гарньє', diff:'Дуже складна', scene:'opera', pos:[67,27],
+  intro:[
+   'Прем\'єра зірвана! Під час антракту на сцені знайшли маестро Тремоло, головного диригента. Він більше не диригуватиме.',
+   'Усі шепочуться про Привида Опери. Але в театрі були лише четверо — і один із них у масці.',
+   'Знову діє правило: вбивця бреше, решта кажуть правду. Знайди знаряддя — і того, у кого воно було.'],
+  rule:'liar', target:{type:'item',i:1}, goal:'Вбивця — той, у кого було знаряддя злочину.',
+  suspects:[
+   {name:'Балерина Пуанта',role:'Прима балету',look:'pointe',traits:['Біла шерсть','Рожевий бант']},
+   {name:'Тенор Фортіссімо',role:'Найгучніший голос Парижа',look:'fortissimo',traits:['Чорна шерсть','Найбільший кіт у театрі'],big:true},
+   {name:'Мадам Шиньйон',role:'Костюмерка',look:'chignon',traits:['Триколірна','Окуляри й сантиметр']},
+   {name:'Незнайомець у масці',short:'Незнайомець',role:'Ніхто не знає, хто він',look:'masked',traits:['Темно-сірий','Біла маска']}],
+  items:[{n:'Пудрениця',i:'powder'},{n:'Шнур від завіси',i:'cord'},{n:'Метроном',i:'metronome'},{n:'Смичок',i:'bow'}],
+  places:[{n:'Сцена',i:'curtain'},{n:'Гримерка',i:'mirror'},{n:'Оркестрова яма',i:'music'},{n:'Ложа №5',i:'mask'}],
+  hot:[
+   {id:'outline',x:78,y:68,w:46,h:18,t:'Контур маестро',i:'cord',text:'Крейдяний контур посеред сцени. На комірі маестро лишився слід від шнура.',clue:'Знаряддя злочину — шнур від завіси.'},
+   {id:'box5',x:30,y:16,w:34,h:26,t:'Ложа №5',i:'cord',text:'У ложі №5 — обрізок золотого шнура від завіси.',clue:'Шнур від завіси був у ложі №5.'},
+   {id:'pawp',x:140,y:90,w:30,h:22,t:'Оркестрова яма',i:'paw',text:'Величезний відбиток лапи біля пюпітрів. Такий лишає лише найбільший кіт у театрі.',clue:'Найбільший кіт був в оркестровій ямі.'},
+   {id:'rose',x:124,y:72,w:16,h:12,t:'Троянда',i:'rose',egg:true},
+   {id:'chand',x:86,y:6,w:28,h:18,t:'Люстра',i:'candle',text:'Люстра на місці. Цього разу.'}],
+  talk:[
+   {s:0,q:[{q:'Що ви бачили?',a:'Незнайомець у масці стояв на сцені — я бачила його тінь на завісі!',clue:'Незнайомець був на сцені.'},
+           {q:'Яким був маестро?',a:'Казав, що я танцюю як кошеня. Це комплімент? Досі не знаю.'}]},
+   {s:1,q:[{q:'Що ви знаєте?',a:'Пудрениця весь антракт лежала в гримерці. Я точно знаю!',clue:'пудрениця була в гримерці.'},
+           {q:'Чим ви славитесь?',a:'Мій до-діез розбиває келихи. І серця.'}]},
+   {s:2,q:[{q:'Де ви були в антракті?',a:'Я не виходила з гримерки весь антракт! Пришивала ґудзики.',clue:'була в гримерці.'},
+           {q:'Як ви ладнали з маестро?',a:'Він вічно скаржився на костюми. Тепер не скаржитиметься. Ой, я не те мала на увазі.'}]},
+   {s:3,q:[{q:'Що ви бачили?',a:'Метроном стояв в оркестровій ямі. Тік-так, мсьє детектив.',clue:'метроном був в оркестровій ямі.'},
+           {q:'Хто ви?',a:'Ім\'я? Маска? Яка різниця. Я лише люблю оперу.'}]}],
+  sol:{it:[0,2,1,3],pl:[1,2,3,0]},
+  hints:['Що лишило слід на комірі маестро? Це і є знаряддя.','Найбільший кіт був у ямі. Якщо Незнайомець каже правду, що там стояло?','Якби брехала Пуанта, Незнайомець не був би на сцені — і теж брехав би. А брехун лише один.'],
+  reveal:['Слід на комірі — ось знаряддя: шнур від завіси. І знайшли його в ложі №5.',
+   'Фортіссімо, найбільший кіт, був в оркестровій ямі з метрономом. Пуанта й Незнайомець підтверджують одне одного, тож брехати може лише Мадам Шиньйон.',
+   'Вона не сиділа в гримерці, а чекала в ложі №5 зі шнуром. «Привида Опери» вона вигадала сама — щоб заплутати слід. Маестро хотів замінити всі її костюми.']}
+];
+CASES.forEach(C=>{
+  const n=C.suspects.length;
+  C.culprit = C.target.type==='place' ? C.sol.pl.indexOf(C.target.i) : C.sol.it.indexOf(C.target.i);
+  C.cluesTotal = C.hot.filter(h=>h.clue).length + C.talk.reduce((a,t)=>a+t.q.filter(q=>q.clue).length,0);
+  C.n=n;
+});
+const T = {
+uk:{
+ gameName:'Шерлок Мурз', sub:'Паризькі таємниці', kick:'Піксельний детектив',
+ heroP:'Рудий кіт-детектив, п\'ять загадкових справ і жодної випадковості. Шукай докази, допитуй підозрюваних, складай логічну сітку.',
+ play:'Почати розслідування', cont:'Продовжити', cases:'Справи', mapTitle:'Мапа Парижа', caseN:'Справа №{n}. {t}', whereDiff:'{w}, {d} справа',
+ accuse:'Звинуватити', tabs:['Справа','Огляд','Допит','Сітка','Нотатник'],
+ ruleT:'Правило справи', ruleLiar:'Вбивця завжди бреше. Решта підозрюваних кажуть правду. Докази з місця злочину — завжди правдиві.', ruleTruth:'Усі підозрювані кажуть правду. Докази з місця злочину — теж.',
+ goalT:'Мета', goalTail:'Кожен підозрюваний мав рівно один предмет і був рівно в одному місці.',
+ suspects:'Підозрювані', items:'Предмети', places:'Місця', gWords:'Слова комісара', restart:'Почати заново', sure:'Точно?', restarted:'Справу відкрито заново',
+ sceneTip:'Торкайся предметів, що блищать. Доказів на місці злочину ще не знайдено: {n}.', sceneDone:'Усі докази з місця злочину зібрано. Час допитати підозрюваних і заповнити сітку.',
+ recorded:'Записано в нотатник', sayRecorded:'Свідчення записано', next:'Далі', close:'Закрити',
+ qCount:'{a}/{b} питань', askFirst:'Що ви хочете знати, детективе?', askMore:'Ще щось, детективе?',
+ autoX:'Автохрестики', clear:'Очистити', gridCleared:'Сітку очищено', legend:'Позначення', known:'Що відомо',
+ evid:'Доказ', testi:'Свідчення', maybeLie:' (може бути брехнею)', empty:'Поки що порожньо. Огляньте місце злочину й допитайте підозрюваних.', notFound:'Ще не знайдено: {n}.',
+ notebook:'Нотатник детектива', remember:'Пам\'ятай', remLiar:'Вбивця бреше, решта — ні. Перевіряй кожного: що буде, якщо бреше саме він?', remTruth:'Усі кажуть правду. Познач у сітці все, що знаєш, і виключай неможливе.',
+ hintT:'Підказка комісара', hintQ:'Взяти підказку?', hintCost:'Підказка коштує одну зірку за цю справу (лише перший раз). Далі — скільки завгодно.', hintNo:'Сам упораюсь', hintYes:'Так, підкажи', hintMore:'Ще підказку', thanks:'Дякую',
+ accT:'Звинувачення', accWarn:'Знайдено {a} з {b} доказів і свідчень. Можна звинуватити й зараз, але ризиковано.', who:'Хто?', what:'Чим?', where:'Де?', think:'Ще подумаю', accGo:'Звинуватити!',
+ wrong:'Комісар Гастон хитає головою: «Не сходиться, Мурзе. Перевір докази ще раз». Мінус зірка.',
+ gaston:'Комісар Гастон', toCase:'До справи', solvedStamp:'Справу розкрито!', toMap:'До мапи', finale:'Фінал', nextCase:'Наступна справа',
+ allSolved:'Усі справи розкрито!', fin1:'Круасан повернувся у вітрину, Мона Мяуза — на стіну Лувру, а злочинці Парижа тепер обходять Монмартр десятою вулицею.', fin2:'Комісар Гастон обіцяє нові справи. Детектив Мурз тим часом п\'є какао й дивиться на вогні Ейфелевої вежі.',
+ dedN:'Присвячується {n} — найкращій напарниці детектива.', ded:'Присвячується найкращій напарниці детектива.',
+ locked:'Спершу розкрий попередню справу', moonN:'{n}, Париж засинає спокійно, бо ти поруч', moon:'Найкращий детектив Парижа — ти', reset:'Прогрес скинуто',
+ set:'Налаштування', done:'Готово', sTabs:['Звук','Гра','Мова','Про гру'],
+ music:'Музика', sounds:'Звуки', xmas:'Різдвяні мелодії', nextTrack:'Наступна мелодія', rainS:'Звуки дощу',
+ textSpeed:'Швидкість тексту', speeds:['Повільно','Звичайно','Миттєво'], glint:'Підсвічувати предмети', fullscreen:'На весь екран', on:'Увімкнути', resetP:'Скинути прогрес', resetB:'Скинути',
+ langT:'Мова гри', about:'«Шерлок Мурз: Паризькі таємниці» — піксельний детектив про рудого кота, який розкриває злочини Парижа: від зниклого круасана до загадки в Опері.',
+ howT:'Як грати', how:['Прочитай справу: хто підозрюваний, які предмети й місця.','Огляньте місце злочину — торкайся предметів, що блищать.','Допитай підозрюваних. У складних справах вбивця бреше, решта — ні.','Заповни логічну сітку: у кожного рівно один предмет і одне місце.','Звинувать: хто, чим і де. Помилка й підказка коштують зірку.'],
+ ctrlT:'Керування', ctrl:['<b>Дотик / миша:</b> тап по предметах у сцені, по питаннях на допиті й по клітинках сітки.','<b>Сітка:</b> тап — ✗, ще тап — ✓, ще тап — порожньо.','<b>Текст:</b> тап по діалогу — показати одразу весь.'],
+ install:'<b>На iPad як застосунок:</b> Safari → «Поділитися» → «На Початковий екран».', menu:'Налаштування', back:'Назад', hint:'Підказка'
+},
+en:{
+ gameName:'Sherlock Murz', sub:'Parisian Mysteries', kick:'Pixel detective',
+ heroP:'A ginger cat detective, five puzzling cases and no coincidences. Search for clues, question suspects, fill in the logic grid.',
+ play:'Start investigating', cont:'Continue', cases:'Cases', mapTitle:'Map of Paris', caseN:'Case #{n}. {t}', whereDiff:'{w}, {d}',
+ accuse:'Accuse', tabs:['Case','Search','Question','Grid','Notebook'],
+ ruleT:'Case rule', ruleLiar:'The killer always lies. The other suspects tell the truth. Evidence from the crime scene is always true.', ruleTruth:'All suspects tell the truth. So does the evidence from the crime scene.',
+ goalT:'Goal', goalTail:'Each suspect had exactly one item and was in exactly one place.',
+ suspects:'Suspects', items:'Items', places:'Places', gWords:'Commissioner\'s briefing', restart:'Start over', sure:'Sure?', restarted:'Case reopened',
+ sceneTip:'Tap the things that sparkle. Crime-scene clues still to find: {n}.', sceneDone:'All crime-scene clues found. Time to question the suspects and fill in the grid.',
+ recorded:'Added to notebook', sayRecorded:'Statement recorded', next:'Next', close:'Close',
+ qCount:'{a}/{b} questions', askFirst:'What would you like to know, detective?', askMore:'Anything else, detective?',
+ autoX:'Auto-crosses', clear:'Clear', gridCleared:'Grid cleared', legend:'Legend', known:'What we know',
+ evid:'Clue', testi:'Statement', maybeLie:' (may be a lie)', empty:'Empty so far. Search the crime scene and question the suspects.', notFound:'Still to find: {n}.',
+ notebook:'Detective\'s notebook', remember:'Remember', remLiar:'The killer lies, the others don\'t. Test each suspect: what if this one is lying?', remTruth:'Everyone tells the truth. Mark everything you know in the grid and rule out the impossible.',
+ hintT:'Commissioner\'s hint', hintQ:'Take a hint?', hintCost:'A hint costs one star for this case (only the first time). After that, as many as you like.', hintNo:'I\'ll manage', hintYes:'Yes, help me', hintMore:'Another hint', thanks:'Thanks',
+ accT:'Accusation', accWarn:'Found {a} of {b} clues and statements. You can accuse now, but it\'s risky.', who:'Who?', what:'With what?', where:'Where?', think:'Let me think', accGo:'Accuse!',
+ wrong:'Commissioner Gaston shakes his head: "That doesn\'t add up, Murz. Check the evidence again." Minus one star.',
+ gaston:'Commissioner Gaston', toCase:'To the case', solvedStamp:'Case closed!', toMap:'To the map', finale:'Finale', nextCase:'Next case',
+ allSolved:'All cases solved!', fin1:'The croissant is back in its window, the Mona Meowsa is back on the Louvre wall, and the criminals of Paris now give Montmartre a very wide berth.', fin2:'Commissioner Gaston promises new cases. Meanwhile, Detective Murz sips cocoa and watches the lights of the Eiffel Tower.',
+ dedN:'Dedicated to {n}, the detective\'s best partner.', ded:'Dedicated to the detective\'s best partner.',
+ locked:'Solve the previous case first', moonN:'{n}, Paris sleeps soundly because you are near', moon:'You are the best detective in Paris', reset:'Progress reset',
+ set:'Settings', done:'Done', sTabs:['Audio','Game','Language','About'],
+ music:'Music', sounds:'Sound effects', xmas:'Christmas tunes', nextTrack:'Next tune', rainS:'Rain sounds',
+ textSpeed:'Text speed', speeds:['Slow','Normal','Instant'], glint:'Highlight objects', fullscreen:'Fullscreen', on:'Turn on', resetP:'Reset progress', resetB:'Reset',
+ langT:'Game language', about:'"Sherlock Murz: Parisian Mysteries" is a pixel-art detective game about a ginger cat solving the crimes of Paris, from a missing croissant to a mystery at the Opera.',
+ howT:'How to play', how:['Read the case: who the suspects are, which items and places.','Search the crime scene — tap the things that sparkle.','Question the suspects. In harder cases the killer lies and the others don\'t.','Fill in the logic grid: everyone had exactly one item and one place.','Accuse: who, with what and where. A mistake or a hint costs a star.'],
+ ctrlT:'Controls', ctrl:['<b>Touch / mouse:</b> tap objects in the scene, questions in interviews and cells in the grid.','<b>Grid:</b> tap — ✗, tap again — ✓, once more — empty.','<b>Text:</b> tap the dialogue to show it all at once.'],
+ install:'<b>On iPad as an app:</b> Safari → Share → Add to Home Screen.', menu:'Settings', back:'Back', hint:'Hint'
+}};
+function t(k,v){ let s=(T[S.lang]||T.uk)[k]; if(s===undefined) s=T.uk[k]; if(typeof s==='string' && v) s=s.replace(/\{(\w+)\}/g,(m,x)=>v[x]!==undefined?v[x]:m); return s; }
+
+const CASE_EN = {
+croissant:{title:'The Golden Croissant',where:'Montmartre',diff:'Easy',
+ intro:['Murz, trouble in Montmartre! The Golden Croissant, grand prize of the bakers\' contest, has vanished from the window of the "Whiskered Bun" bakery.','Only three cats were in the bakery this morning. Doors locked, windows intact. The thief is one of them.','Search the bakery, question the suspects and fill in the grid. Whoever stood at the display case took the croissant.'],
+ goal:'The thief is whoever was at the display case.',
+ suspects:[{name:'Madame Brioche',short:'Brioche',role:'Baker, owner of the "Whiskered Bun"',traits:['White fur','Bakes from 4 a.m.']},{name:'Monsieur Camembert',short:'Camembert',role:'Cheesemaker from next door',traits:['Grey tabby fur','Smells of cheese']},{name:'Little Puff',short:'Puff',role:'Delivery kitten',traits:['Black fur','The youngest']}],
+ items:['Rolling pin','Basket','Umbrella'],places:['Display case','Kitchen','Courtyard'],
+ hot:{puddle:{t:'Puddle',text:'A puddle of rainwater under the display case. Someone stood here for a long time with a wet umbrella.',clue:'The umbrella was at the display case.'},
+  pin:{t:'Rolling pin',text:'Flour and white hairs on the rolling pin. A cat with white fur was kneading dough with it.',clue:'A cat with white fur held the rolling pin.'},
+  umb:{t:'Umbrella',text:'A still-wet umbrella in the stand by the door. Ugh! It smells of cheese.',clue:'The umbrella smells of cheese.'},
+  plate:{t:'Plate of crumbs',text:'Someone ate an éclair. Suspicious, but not our case. Yet.'},cake:{t:'Cake'},
+  win:{t:'Courtyard window',text:'It is drizzling outside. A stack of empty bun baskets sits in the courtyard.'}},
+ talk:[[{q:'Where were you this morning?',a:'By the oven, in the kitchen! Dough hates being left alone, monsieur detective.',clue:'was in the kitchen.'},{q:'What about the croissant?',a:'I baked it for three days! A glaze of honey and saffron. Who could do such a thing…'}],
+  [{q:'What were you doing in the bakery?',a:'Oh, I… was just admiring the croissant. I mean, the pastries. In general.'},{q:'Did you see anything?',a:'Nothing! I wasn\'t looking at the display case at all. Not at all.'}],
+  [{q:'What did you see?',a:'I saw a shadow with an umbrella by the display case! But I couldn\'t tell who it was.'},{q:'Is the umbrella yours?',a:'I don\'t carry umbrellas! I\'m a kitten — the wind carries me.',clue:'did not have the umbrella.'}]],
+ hints:['Start with the evidence: what stood at the display case?','Open "Case" and check which suspect smells of cheese.','Whoever had the umbrella stood at the display case.'],
+ reveal:['Elementary! The puddle under the display case came from a wet umbrella. And the umbrella smells of cheese, so it belongs to Monsieur Camembert.','Madame Brioche spent the morning kneading dough in the kitchen with her rolling pin, and Little Puff carried baskets in the courtyard.','The croissant turned up inside Camembert\'s cheese wheel: he wanted to learn the secret of the golden crust.']},
+louvre:{title:'The Stolen Mona Meowsa',where:'The Louvre',diff:'Easy',
+ intro:['Panic at the Louvre! The "Mona Meowsa", the most mysterious smile in the history of feline art, has vanished from the wall.','The museum was closing when it happened. Three visitors were still inside.','The canvas was cut from its frame in the gallery. Whoever was in the gallery is the thief.'],
+ goal:'The thief is whoever was in the gallery.',
+ suspects:[{name:'Mademoiselle Rougette',short:'Rougette',role:'Aspiring painter',traits:['White fur','Red beret']},{name:'Count de Fluff',short:'Fluff',role:'Collector and snob',traits:['Long grey fur','Monocle']},{name:'Felix the Guide',short:'Felix',role:'Museum tour guide',traits:['Siamese cat','Knows every corner']}],
+ items:['Paintbrush','Flashlight','Rope'],places:['Gallery','Stairs','Tuileries Garden'],
+ hot:{frame:{t:'Empty frame',text:'The canvas was neatly cut out. There are rope fibres on the edges of the frame.',clue:'The rope was in the gallery.'},
+  window:{t:'Window to the garden',text:'An easel with an unfinished sketch stands in the garden. White hairs on the bench beside it.',clue:'A cat with white fur was in the garden.'},
+  statue:{t:'Statue',text:'The Feline Venus. No paws, but tremendous dignity.'},broch:{t:'Brochure',text:'"Last tour at 6 p.m." Signed: Felix the guide.'},plaque:{t:'Sign',text:'"Do not touch with paws." Someone did.'}},
+ talk:[[{q:'Did you take the flashlight?',a:'A flashlight? I only paint by daylight, monsieur!',clue:'did not have the flashlight.'},{q:'Why were you at the museum?',a:'Looking for inspiration. The Mona Meowsa smiles so mysteriously…'}],
+  [{q:'Is the rope yours?',a:'Rope?! An aristocrat never touches rope. Only silk ribbons.',clue:'did not have the rope.'},{q:'Why did you come?',a:'I wanted to buy the Mona Meowsa. The museum refused. How rude.'}],
+  [{q:'Where were you?',a:'I led the last tour at six, and then… made my rounds, as always.'},{q:'Did you notice anything?',a:'Nothing unusual, monsieur detective. Absolutely nothing.'}]],
+ hints:['What was found on the frame? Now you know what was in the gallery.','Who could have sat on the garden bench? Check the fur colours in "Case".','The Count had no rope and Rougette had no flashlight. What does that leave each of them?'],
+ reveal:['White hairs on the bench: Rougette was painting in the garden. She had no use for a flashlight, so she had the paintbrush.','The Count despises rope, so he had the flashlight — he was wandering the dark stairs.','That leaves the rope for Felix, and the rope was in the gallery. The guide knew the museum like the back of his paw. The Mona Meowsa was found in his locker, rolled up like a croissant.']},
+eiffel:{title:'The Baron\'s Last Supper',where:'Eiffel Tower',diff:'Medium',
+ intro:['Murz, this time it\'s serious. Baron Smetanko was found on the observation deck of the Eiffel Tower. He is no longer breathing.','The baron was celebrating his birthday. Four guests remained on the tower — and each had a motive: an inheritance, debts, grudges.','The baron was found on the observation deck. Whoever was there is the killer. And with what — the grid will tell.'],
+ goal:'The killer is whoever was on the observation deck.',
+ suspects:[{name:'Chef Tartare',short:'Tartare',role:'The baron\'s personal chef',traits:['Black-and-white fur','Chef\'s hat']},{name:'Mademoiselle Violette',short:'Violette',role:'Cabaret singer',traits:['Fluffy white fur','Elaborate hairdo']},{name:'Nephew Gilles',short:'Gilles',role:'The sole heir',traits:['Thin grey cat','Top hat']},{name:'Benedict the Butler',short:'Benedict',role:'Has served the baron for 20 years',traits:['Brown tabby','Always wears gloves']}],
+ items:['Suspicious cream','Candelabra','Silk scarf','Frozen mackerel'],places:['Restaurant','Observation deck','Lift','Stairs'],
+ hot:{rail:{t:'Railing',text:'A pink silk thread is caught on the railing of the deck. From a scarf, no doubt.',clue:'The silk scarf was on the observation deck.'},
+  lift:{t:'Lift',text:'A candelabra spattered with wax in the lift car. Clear glove prints on it.',clue:'The candelabra was in the lift. Someone wearing gloves held it.'},
+  stairs:{t:'Stairs',text:'Fish scales and a puddle of melted ice on the stairs. Someone was carrying something frozen.',clue:'The frozen mackerel was on the stairs.'},
+  outline:{t:'Outline',text:'This is where the baron was found. The commissioner has already traced him in chalk. The baron\'s hat lies nearby.'},
+  glass:{t:'Glasses',text:'Two glasses. One half-finished. Someone was in a great hurry.'},city:{t:'Paris by night',text:'You can see all of Paris from here. And not a single witness.'}},
+ talk:[[{q:'Is the cream yours?',a:'My cream is the finest in Paris! But poison is not my style, monsieur.'},{q:'What did you think of the baron?',a:'He said my mackerel was too salty. But I\'m not offended. Almost.'}],
+  [{q:'Did you go out on the deck?',a:'On the deck? With that wind, and my hairdo? No, no, no.',clue:'was not on the observation deck.'},{q:'What was between you and the baron?',a:'He promised me a diamond necklace. Now he never will…'}],
+  [{q:'Where were you?',a:'I was… getting some fresh air. Somewhere. Does it matter?'},{q:'Will you inherit?',a:'Uncle left me everything. What a… sad coincidence.'}],
+  [{q:'What did you see?',a:'Chef Tartare never left the restaurant all evening — I heard him banging his pots.',clue:'Tartare was in the restaurant.'},{q:'Why the gloves?',a:'A butler without gloves is like Paris without baguettes, monsieur.'}]],
+ hints:['Start with the evidence: what was found on the railing, in the lift and on the stairs?','Gloves are a trait of one of the suspects. Check their cards.','Violette was not on the deck. Who does that leave?'],
+ reveal:['A thread on the railing — the scarf was on the deck. A candelabra with glove prints in the lift — that\'s Benedict the butler.','Chef Tartare never left the restaurant, and only the cream is left there. Violette protected her hairdo and carried the mackerel up the stairs.','So the one on the deck with the silk scarf was nephew Gilles. He was in a great hurry to collect his inheritance.']},
+seine:{title:'Fog over the Seine',where:'The Seine',diff:'Hard',
+ intro:['Dawn, thick fog over the Seine. Captain Sardine was found aboard the pleasure boat "Bonjour". No signs of life.','Four passengers on board. And a warning, Murz: in this case the killer lies, and everyone else tells the truth.','The captain was found in the cabin. Whoever was in the cabin is the killer.'],
+ goal:'The killer is whoever was in the cabin.',
+ suspects:[{name:'Madame Lavande',short:'Lavande',role:'Perfumer',traits:['Lilac fur','Smells of lavender']},{name:'Jacques the Fisherman',short:'Jacques',role:'Has fished the Seine for 30 years',traits:['Black fur','Sailor\'s cap']},{name:'Marcel the Poet',short:'Marcel',role:'Writes poems in ink',traits:['White with black spots','Inky paws']},{name:'Tito the Cabin Boy',short:'Tito',role:'The youngest on board',traits:['Grey tabby','Sailor hat']}],
+ items:['Oar','Small anchor','Fishing net','Bottle of champagne'],places:['Deck','Cabin','Bow','Galley'],
+ hot:{port:{t:'Cabin porthole',text:'Through the glass: green shards and a champagne cork on the cabin floor.',clue:'The bottle of champagne was in the cabin.'},
+  net:{t:'Bow',text:'A wet fishing net tangled around a cleat at the bow.',clue:'The fishing net was at the bow.'},
+  oar:{t:'Oar',text:'Fresh ink stains on the oar handle.',clue:'The oar was held by inky paws.'},buoy:{t:'Lifebuoy'},
+  lant:{t:'Lantern',text:'The lantern is still warm. Someone put it out at dawn.'},gull:{t:'Seagull',text:'The seagull eyes you with suspicion. The feeling is mutual.'}},
+ talk:[[{q:'Where were you at dawn?',a:'On deck, of course. Breathing in the fog — it goes so well with lavender.',clue:'was on deck.'},{q:'Did you know the captain?',a:'A sweet old cat. We argued sometimes… about perfume.'}],
+  [{q:'What did you see?',a:'The small anchor was in the galley, by the pots. I even tripped over it.',clue:'the small anchor was in the galley.'},{q:'How\'s the fishing?',a:'In fog they always bite. So does trouble.'}],
+  [{q:'Where was the cabin boy?',a:'Tito was in the galley all night — it smelled of onions. I even wrote a little poem.',clue:'Tito was in the galley.'},{q:'Will you read the poem?',a:'"O fog upon the Seine, as grey as any cat…" I haven\'t finished it yet.'}],
+  [{q:'Where was Jacques?',a:'Uncle Jacques never left the bow — he fished till dawn!',clue:'Jacques was at the bow.'},{q:'What was the captain like?',a:'He taught me to tie knots. I\'ll miss him.'}]],
+ hints:['The killer lies, the others don\'t. Assume one of them lies and check whether everything fits.','Whose is the inky oar? Could its owner have been in the cabin with the bottle?','If Jacques were lying, Tito would have to be lying too. But there is only one liar.'],
+ reveal:['The inky oar belongs to Marcel the poet, so he was not in the cabin with the bottle.','If Jacques were lying, Tito would be lying too, but there is only one liar. Same with Tito and Marcel. So Lavande is the liar.','Marcel had the deck with his oar, and Lavande was in the cabin with the champagne. The captain had refused to sell her his recipe for "Scent of Fog".']},
+opera:{title:'The Phantom of the Opera',where:'Palais Garnier',diff:'Very hard',
+ intro:['The premiere is ruined! During the interval, Maestro Tremolo, the chief conductor, was found on stage. He will conduct no more.','Everyone whispers about the Phantom of the Opera. But only four were in the theatre — and one of them wore a mask.','The same rule again: the killer lies, the rest tell the truth. Find the weapon — and who had it.'],
+ goal:'The killer is whoever had the murder weapon.',
+ suspects:[{name:'Pointe the Ballerina',short:'Pointe',role:'Prima ballerina',traits:['White fur','Pink bow']},{name:'Fortissimo the Tenor',short:'Fortissimo',role:'The loudest voice in Paris',traits:['Black fur','Biggest cat in the theatre']},{name:'Madame Chignon',short:'Chignon',role:'Costume maker',traits:['Calico','Glasses and tape measure']},{name:'The Masked Stranger',short:'Stranger',role:'Nobody knows who he is',traits:['Dark grey','White mask']}],
+ items:['Powder compact','Curtain cord','Metronome','Violin bow'],places:['Stage','Dressing room','Orchestra pit','Box 5'],
+ hot:{outline:{t:'Maestro\'s outline',text:'A chalk outline in the middle of the stage. A cord left a mark on the maestro\'s collar.',clue:'The murder weapon is the curtain cord.'},
+  box5:{t:'Box 5',text:'A cut piece of golden curtain cord lies in Box 5.',clue:'The curtain cord was in Box 5.'},
+  pawp:{t:'Orchestra pit',text:'A huge paw print by the music stands. Only the biggest cat in the theatre leaves a print like that.',clue:'The biggest cat was in the orchestra pit.'},
+  rose:{t:'Rose'},chand:{t:'Chandelier',text:'The chandelier is still in place. This time.'}},
+ talk:[[{q:'What did you see?',a:'The masked stranger was standing on stage — I saw his shadow on the curtain!',clue:'the Stranger was on stage.'},{q:'What was the maestro like?',a:'He said I danced like a kitten. Was that a compliment? I still don\'t know.'}],
+  [{q:'What do you know?',a:'The powder compact lay in the dressing room the whole interval. I know it for sure!',clue:'the powder compact was in the dressing room.'},{q:'What are you famous for?',a:'My high C sharp shatters glasses. And hearts.'}],
+  [{q:'Where were you during the interval?',a:'I never left the dressing room the whole interval! I was sewing on buttons.',clue:'was in the dressing room.'},{q:'How did you get on with the maestro?',a:'He always complained about the costumes. Now he won\'t. Oh, that\'s not what I meant.'}],
+  [{q:'What did you see?',a:'The metronome stood in the orchestra pit. Tick-tock, monsieur detective.',clue:'the metronome was in the orchestra pit.'},{q:'Who are you?',a:'A name? A mask? What does it matter. I simply love the opera.'}]],
+ hints:['What left a mark on the maestro\'s collar? That is the weapon.','The biggest cat was in the pit. If the Stranger tells the truth, what stood there?','If Pointe were lying, the Stranger would not be on stage — and he would be lying too. But there is only one liar.'],
+ reveal:['The mark on the collar gives away the weapon: the curtain cord. And it was found in Box 5.','Fortissimo, the biggest cat, was in the orchestra pit with the metronome. Pointe and the Stranger confirm each other, so only Madame Chignon can be lying.','She was not in the dressing room — she waited in Box 5 with the cord. She invented the "Phantom of the Opera" herself to muddy the trail. The maestro wanted to replace all her costumes.']}
+};
+function snapCase(C){ return {title:C.title,where:C.where,diff:C.diff,intro:C.intro,goal:C.goal,
+  suspects:C.suspects.map(p=>({name:p.name,short:p.short,role:p.role,traits:p.traits})), items:C.items.map(o=>o.n), places:C.places.map(o=>o.n),
+  hot:Object.fromEntries(C.hot.map(h=>[h.id,{t:h.t,text:h.text,clue:h.clue}])), talk:C.talk.map(x=>x.q.map(q=>({q:q.q,a:q.a,clue:q.clue}))), hints:C.hints, reveal:C.reveal}; }
+function applyLang(){
+  CASES.forEach(C=>{ if(!C._uk) C._uk=snapCase(C); const L = S.lang==='en' ? CASE_EN[C.id] : C._uk;
+    ['title','where','diff','intro','goal','hints','reveal'].forEach(k=>C[k]=L[k]);
+    C.suspects.forEach((p,i)=>Object.assign(p,{name:L.suspects[i].name,short:L.suspects[i].short,role:L.suspects[i].role,traits:L.suspects[i].traits}));
+    C.items.forEach((o,i)=>o.n=L.items[i]); C.places.forEach((o,i)=>o.n=L.places[i]);
+    C.hot.forEach(h=>{ const x=L.hot[h.id]||{}; h.t=x.t; h.text=x.text; h.clue=x.clue; });
+    C.talk.forEach((tk,i)=>tk.q.forEach((q,j)=>{ const x=L.talk[i][j]; q.q=x.q; q.a=x.a; q.clue=x.clue; })); });
+  document.documentElement.lang = S.lang==='en'?'en':'uk';
+  document.title = t('gameName')+' — '+t('sub');
+}
+
+function eggText(h){
+  const nm=HN(), en=S.lang==='en';
+  if(h.id==='cake') return en ? (nm?`A cake inscribed "For ${nm}". Madame Brioche whispers that a mysterious ginger admirer ordered it.`:'A cake with pink cream and the words "For the best one". Madame Brioche whispers that a mysterious ginger admirer ordered it.')
+    : (nm ? `Торт із написом «Для ${nm}». Мадам Бріош шепоче, що його замовив таємничий рудий шанувальник.` : 'Торт із рожевим кремом і написом «Для найкращої». Мадам Бріош шепоче, що його замовив таємничий рудий шанувальник.');
+  if(h.id==='buoy') return en ? (nm?`The lifebuoy reads: "${nm}". Someone on this boat clearly misses someone.`:'A heart and someone\'s initials are painted on the lifebuoy. Someone on this boat clearly misses someone.')
+    : (nm ? `На крузі виведено: «${nm}». Схоже, хтось на цьому кораблі дуже за кимось сумує.` : 'На крузі виведено серце й чиїсь ініціали. Схоже, хтось на цьому кораблі дуже за кимось сумує.');
+  if(h.id==='rose') return en ? (nm?`A ribbon is tied to the rose: "${nm}, you are the best detective". Hmm, who could that be?`:'A ribbon is tied to the rose: "To the detective\'s best partner". Hmm, who could that be?')
+    : (nm ? `До троянди прив'язано стрічку: «${nm}, ти найкращий детектив». Хм, хто б це міг бути?` : 'До троянди прив\'язано стрічку: «Найкращій напарниці детектива». Хм, хто б це міг бути?');
+  return '';
+}
+
+/* =========================================================
+   SOUND & MUSIC
+   ========================================================= */
+const Sound = {
+  ctx:null, master:null,
+  unlock(){
+    if(!this.ctx){ try{ const AC=window.AudioContext||window.webkitAudioContext; this.ctx=new AC(); this.master=this.ctx.createGain(); this.master.gain.value=S.vs; this.master.connect(this.ctx.destination); this.mlp=this.ctx.createBiquadFilter(); this.mlp.type='lowpass'; this.mlp.frequency.value=16000; this.mlp.connect(this.ctx.destination); this.mbus=this.ctx.createGain(); this.mbus.gain.value=S.vm; this.mbus.connect(this.mlp);}catch(e){return;} }
+    if(this.ctx.state==='suspended') this.ctx.resume();
+    if(S.music) Music.start();
+    Weather.sync();
+  },
+  vol(){ if(!this.ctx) return; const t=this.ctx.currentTime; this.master.gain.setTargetAtTime(S.vs,t,.05); this.mbus.gain.setTargetAtTime(S.vm*(Weather.on?.4:1),t,.3); this.mlp.frequency.setTargetAtTime(Weather.on?600:16000,t,.3); },
+  tone(f,d=.1,type='square',v=.05,f2=null,delay=0){
+    if(!S.sound||!this.ctx) return; const t=this.ctx.currentTime+delay;
+    const o=this.ctx.createOscillator(), g=this.ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
+    if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
+    g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t+d+.02);
+  },
+  click(){ this.tone(620,.05,'square',.035); },
+  tab(){ this.tone(440,.05,'triangle',.06,660); },
+  blip(){ this.tone(820+Math.random()*120,.025,'square',.012); },
+  found(){ [523,659,784,1047].forEach((f,i)=>this.tone(f,.13,'square',.04,null,i*.07)); },
+  look(){ this.tone(300,.12,'triangle',.06,520); },
+  mark(){ this.tone(980,.04,'square',.025); },
+  stamp(){ this.tone(140,.22,'sawtooth',.09,55); this.tone(90,.25,'square',.06,40,.02); },
+  wrong(){ this.tone(330,.18,'square',.05,220); this.tone(220,.3,'square',.05,110,.18); },
+  win(){ [523,659,784,659,784,1047].forEach((f,i)=>this.tone(f,.16,'square',.045,null,i*.11)); },
+  step(){ this.tone(180+Math.random()*30,.03,'triangle',.05); }
+};
+/* ----- music: playlist with christmas tunes ----- */
+const TRACKS = [
+ {n:'Щедрик',bpm:108,m:3,xmas:1,rep:1,
+  mel:[].concat(...Array(8).fill([[70,1],[69,.5],[70,.5],[67,1]]),...Array(4).fill([[74,1],[72,.5],[74,.5],[70,1]]),...Array(4).fill([[77,1],[75,.5],[77,.5],[74,1]]),
+   [[79,.5],[79,.5],[79,.5],[77,.5],[75,.5],[74,.5],[72,.5],[72,.5],[72,.5],[74,.5],[72,.5],[70,.5],[69,.5],[69,.5],[69,.5],[70,.5],[69,.5],[67,.5]],...Array(4).fill([[70,1],[69,.5],[70,.5],[67,1]])),
+  ch:[43,43,43,43,43,43,43,43, 43,43,43,43, 46,46,46,46, 48,46,38, 43,43,43,43], style:'drone'},
+ {n:'Jingle Bells',bpm:150,m:4,xmas:1,rep:2,
+  mel:[[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],[77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5],[76,1],[74,1],[74,1],[76,1],[74,2],[79,2],
+       [76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],[77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5],[79,1],[79,1],[77,1],[74,1],[72,4]],
+  ch:[48,48,48,48,41,48,50,43, 48,48,48,48,41,48,43,48], style:'march'},
+ {n:'We Wish You a Merry Christmas',bpm:128,m:3,xmas:1,rep:2,
+  mel:[[0,2],[62,1],[67,1],[67,.5],[69,.5],[67,.5],[66,.5],[64,1],[64,1],[64,1],[69,1],[69,.5],[71,.5],[69,.5],[67,.5],[66,1],[62,1],[62,1],[71,1],[71,.5],[72,.5],[71,.5],[69,.5],[67,1],[64,1],[62,.5],[62,.5],[64,1],[69,1],[66,1],[67,2],[0,1]],
+  ch:[43,43,48,45,50,52,48,50,43], style:'waltz'},
+ {n:'Deck the Halls',bpm:126,m:4,xmas:1,rep:1,
+  mel:[].concat(...Array(2).fill([[79,1.5],[77,.5],[76,1],[74,1],[72,1],[74,1],[76,1],[72,1],[74,.5],[76,.5],[77,.5],[74,.5],[76,1.5],[74,.5],[72,1],[71,1],[72,2]]),
+   [[74,1.5],[76,.5],[77,1],[74,1],[76,1.5],[77,.5],[79,1],[74,1],[76,.5],[78,.5],[79,1],[81,.5],[83,.5],[84,1],[83,1],[81,1],[79,2]],
+   [[79,1.5],[77,.5],[76,1],[74,1],[72,1],[74,1],[76,1],[72,1],[74,.5],[76,.5],[77,.5],[74,.5],[76,1.5],[74,.5],[72,1],[71,1],[72,2]]),
+  ch:[48,48,43,48,48,48,43,48,43,48,50,43,48,48,43,48], style:'march'},
+ {n:'Монмартрський вальс',bpm:132,m:3,rep:1,
+  mel:[76,75,76,79,77,76,74,72,74,77,76,74,72,71,72,76,74,72,71,69,71,74,0,0,72,74,76,77,79,81,79,77,76,74,72,74,76,74,72,71,72,74,72,0,0,0,0,0].map(n=>[n,1]),
+  ch:[48,48,43,43,48,45,43,43,48,41,48,45,41,43,48,48], style:'waltz'},
+ {n:'Нічний Париж',bpm:80,m:4,rep:1,
+  mel:[[69,2],[72,1],[76,1],[74,2],[72,2],[71,2],[67,1],[71,1],[69,4],[76,2],[77,1],[76,1],[74,2],[71,2],[72,1],[71,1],[69,1],[68,1],[69,4]],
+  ch:[45,50,43,45,48,43,52,45], style:'pad'}
+];
+const CHORD = r => { const minor=[45,50,52,38].includes(r); return [r+12, r+12+(minor?3:4), r+19]; };
+const Music = {
+  timer:null, ev:[], i:0, t0:0, len:0, last:-1, bag:[],
+  hz(m){ return 440*Math.pow(2,(m-69)/12); },
+  start(){ if(this.timer||!Sound.ctx||!S.music) return; this.queue(Sound.ctx.currentTime+.3); this.timer=setInterval(()=>this.tick(),100); },
+  stop(){ clearInterval(this.timer); this.timer=null; this.ev=[]; },
+  pick(){ this.bag=this.bag.filter(k=>S.xmas||!TRACKS[k].xmas); if(!this.bag.length){ this.bag=TRACKS.map((t,k)=>k).filter(k=>S.xmas||!TRACKS[k].xmas).sort(()=>Math.random()-.5); if(this.bag[0]===this.last) this.bag.push(this.bag.shift()); } return this.bag.shift(); },
+  queue(at){
+    const k=this.pick(); this.last=k; const T=TRACKS[k], b=60/T.bpm, ev=[]; let t=0;
+    for(let r=0;r<T.rep;r++){
+      const start=t; T.mel.forEach(([m,d])=>{ if(m) ev.push({t:t*b,d:d*b,m,v:T.xmas?'bell':'acc'}); t+=d; });
+      T.ch.forEach((root,bar)=>{ const bt=start+bar*T.m, c=CHORD(root);
+        if(T.style==='pad'){ ev.push({t:bt*b,d:T.m*b,m:root,v:'bass'}); c.forEach(n=>ev.push({t:bt*b,d:T.m*b*.95,m:n,v:'pad'})); }
+        else if(T.style==='drone'){ ev.push({t:bt*b,d:T.m*b*.95,m:root-12+12,v:'bass'}); }
+        else for(let q=0;q<T.m;q++){ const on=(T.style==='waltz'?q===0:q%2===0);
+          if(on) ev.push({t:(bt+q)*b,d:b*.8,m:q===2?root+7:root,v:'bass'}); else c.forEach(n=>ev.push({t:(bt+q)*b,d:b*.35,m:n,v:'stab'})); }
+        if(T.xmas) for(let q=0;q<T.m*2;q++) ev.push({t:(bt+q/2)*b,v:'jingle',acc:q%2===0}); });
+      t=Math.max(t,start+T.ch.length*T.m);
+    }
+    ev.sort((a,c)=>a.t-c.t); this.ev=ev; this.i=0; this.t0=at; this.len=t*b;
+  },
+  voice(e,t){
+    const c=Sound.ctx, g=c.createGain(); g.connect(Sound.mbus);
+    if(e.v==='jingle'){ if(!this.noise){ const n=c.createBuffer(1,c.sampleRate*.2,c.sampleRate), d=n.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; this.noise=n; }
+      const s=c.createBufferSource(), hp=c.createBiquadFilter(); s.buffer=this.noise; hp.type='highpass'; hp.frequency.value=7000; s.connect(hp); hp.connect(g);
+      g.gain.setValueAtTime(e.acc?.03:.014,t); g.gain.exponentialRampToValueAtTime(.0001,t+.09); s.start(t); s.stop(t+.12); return; }
+    const f=this.hz(e.m);
+    if(e.v==='bell'){ [[1,.05],[4,.012],[2.76,.008]].forEach(([mul,vol])=>{ const o=c.createOscillator(), gg=c.createGain(); o.type='sine'; o.frequency.value=f*mul;
+        gg.gain.setValueAtTime(vol,t); gg.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.5,e.d*2)); o.connect(gg); gg.connect(Sound.mbus); o.start(t); o.stop(t+Math.max(.5,e.d*2)+.05); }); return; }
+    const o=c.createOscillator(); let v=.02;
+    if(e.v==='acc'){ const o2=c.createOscillator(), lp=c.createBiquadFilter(); o.type='square'; o2.type='sawtooth'; o2.frequency.value=f*1.004; lp.type='lowpass'; lp.frequency.value=1800; o.connect(lp); o2.connect(lp); lp.connect(g); o2.start(t); o2.stop(t+e.d+.05); v=.02; }
+    else { o.type= e.v==='bass'?'triangle':(e.v==='pad'?'sine':'square'); o.connect(g); v= e.v==='bass'?.035:e.v==='pad'?.012:.007; }
+    o.frequency.value=f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+(e.v==='pad'?.3:.02)); g.gain.setValueAtTime(v*.8,t+e.d*.7); g.gain.linearRampToValueAtTime(0,t+e.d);
+    o.start(t); o.stop(t+e.d+.05);
+  },
+  tick(){
+    const c=Sound.ctx; if(!c) return; const now=c.currentTime;
+    while(this.i<this.ev.length && this.t0+this.ev[this.i].t < now+.4){ const e=this.ev[this.i++]; const t=this.t0+e.t; if(t>now-.05) this.voice(e,Math.max(t,now)); }
+    if(this.i>=this.ev.length && now>this.t0+this.len) this.queue(this.t0+this.len+6+Math.random()*6);
+  }
+};
+Music.skip=function(){ this.stop(); this.start(); };
+/* ----- weather: rain muffles the music ----- */
+const Weather = {
+  on:false, want:false, src:null, g:null, drip:null,
+  set(v){ this.want=v; this.sync(); },
+  sync(){
+    const v=!!(this.want && S.rain && !document.hidden); if(!Sound.ctx){ this.on=v; return; }
+    const c=Sound.ctx;
+    if(v && !this.src){
+      const len=c.sampleRate*2, b=c.createBuffer(2,len,c.sampleRate);
+      for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); let last=0; for(let i=0;i<len;i++){ const w=Math.random()*2-1; last=(last+.08*w)/1.08; d[i]=w*.5+last*1.6; } }
+      const s=c.createBufferSource(); s.buffer=b; s.loop=true; const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1500; bp.Q.value=.45;
+      const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=5000; const g=c.createGain(); g.gain.value=0;
+      s.connect(bp); bp.connect(lp); lp.connect(g); g.connect(Sound.master); s.start(); g.gain.setTargetAtTime(.3,c.currentTime,.6);
+      this.src=s; this.g=g;
+      this.drip=setInterval(()=>{ if(Math.random()<.5) Sound.tone(1400+Math.random()*1600,.035,'sine',.01+Math.random()*.012,600); },260);
+    } else if(!v && this.src){
+      const s=this.src, g=this.g; g.gain.setTargetAtTime(0,c.currentTime,.4); setTimeout(()=>{ try{s.stop();}catch(e){} },1800);
+      this.src=null; this.g=null; clearInterval(this.drip);
+    }
+    this.on=v; Sound.vol();
+  }
+};
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ Music.stop(); } else if(S.music && Sound.ctx){ Music.start(); } Weather.sync(); });
+window.addEventListener('pointerdown',()=>Sound.unlock(),{passive:true});
+
+/* =========================================================
+   SCENES (canvas 200×112)
+   ========================================================= */
+function R(c,x,y,w,h,col){ c.fillStyle=col; c.fillRect(x,y,w,h); }
+function rng(seed){ return ()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; }; }
+const RAINFX = {bakery:[[14,14,36,30,'']],seine:[[0,0,200,112,'soft']]};
+const FLOOR = {bakery:[100,62],louvre:[104,60],eiffel:[104,70],seine:[69,100],opera:[86,60]};
+const SCENES = {
+ bakery(c){
+  R(c,0,0,200,70,'#f3dfbf'); for(let x=4;x<200;x+=8) R(c,x,0,2,58,'#ecd1a6');
+  R(c,0,58,200,12,'#a8324a'); R(c,0,58,200,1,'#7a2236'); R(c,0,69,200,1,'#5a1a2a');
+  for(let y=70;y<112;y+=7) for(let x=0;x<200;x+=7) R(c,x,y,7,7,((x+y)/7)%2?'#e9d6b4':'#c9a97c');
+  // window
+  R(c,12,12,40,34,'#6b3a22'); R(c,14,14,36,30,'#a9cfd2'); R(c,14,34,36,10,'#6f9e5a'); R(c,30,36,8,6,'#c99a62'); R(c,38,38,7,4,'#b8894f');
+  for(let i=0;i<8;i++) R(c,16+i*4.3|0,15+(i*7)%16,1,3,'#eef8fa');
+  R(c,31,14,2,30,'#6b3a22'); R(c,14,28,36,2,'#6b3a22'); R(c,10,46,44,3,'#8a5a34');
+  // shelf with baguettes
+  R(c,60,22,36,3,'#6b3a22'); for(let i=0;i<4;i++){ R(c,63+i*8,10,4,12,'#d99a4a'); R(c,64+i*8,12,1,1,'#f3c98a'); R(c,64+i*8,16,1,1,'#f3c98a'); }
+  // sign
+  R(c,80,1,44,12,'#3b2438'); R(c,82,3,40,8,'#a8324a'); drawIcon(c,'croissant',97,1);
+  // door
+  R(c,168,12,28,58,'#6b3a22'); R(c,171,16,22,24,'#a9cfd2'); R(c,181,16,2,24,'#6b3a22'); R(c,171,44,22,22,'#7e4a2c'); R(c,173,48,2,2,'#e0a33a');
+  // umbrella stand + umbrella
+  R(c,148,52,14,18,'#3e4a6b'); R(c,148,52,14,2,'#2e3a58'); drawIcon(c,'umbrella',146,37);
+  // vitrine
+  R(c,64,44,78,26,'#6b3a22'); R(c,66,46,74,22,'#a8703f'); for(let i=0;i<4;i++) R(c,70+i*18,50,12,14,'#95602f');
+  R(c,64,28,78,16,'#d4ebf0'); R(c,64,28,78,1,'#ffffff'); R(c,64,28,1,16,'#ffffff'); R(c,141,28,1,16,'#9bbcc4'); R(c,64,43,78,1,'#3b2438');
+  drawIcon(c,'croissant',67,33); drawIcon(c,'croissant',78,33);
+  R(c,99,40,10,2,'#e0a33a'); R(c,103,35,2,5,'#e0a33a'); R(c,97,30,1,6,'#fff6c8'); R(c,110,30,1,6,'#fff6c8');
+  drawIcon(c,'cake',123,33);
+  drawIcon(c,'plate',110,20);
+  // puddle
+  R(c,88,73,24,3,'#7fb7d6'); R(c,92,72,16,1,'#7fb7d6'); R(c,92,76,16,1,'#7fb7d6'); R(c,94,73,5,1,'#dff1fa');
+  // table with rolling pin
+  R(c,6,72,52,5,'#c99a62'); R(c,6,77,52,2,'#8a5a34'); R(c,10,79,3,20,'#8a5a34'); R(c,51,79,3,20,'#8a5a34');
+  R(c,12,70,16,2,'#fffaf0'); R(c,16,69,6,1,'#fffaf0'); drawIcon(c,'pin',28,62,1);
+ },
+ louvre(c){
+  R(c,0,0,200,72,'#7a2a3a'); const r=rng(7); for(let i=0;i<70;i++) R(c,(r()*200)|0,(r()*62+10)|0,1,1,'#8e3a4a');
+  R(c,0,6,200,3,'#e0a33a'); R(c,0,69,200,3,'#e0a33a');
+  for(let y=72;y<112;y+=5) for(let x=((y/5)%2)*10;x<200;x+=20){ R(c,x,y,10,5,'#b07a48'); R(c,x+10,y,10,5,'#9a6638'); }
+  // left painting
+  R(c,14,18,38,28,'#e0a33a'); R(c,17,21,32,22,'#9fd0e8'); R(c,17,34,32,9,'#6f9e5a'); R(c,24,26,6,6,'#fbe7a0'); R(c,36,30,8,4,'#5e9e5a');
+  // empty frame + spotlight
+  c.fillStyle='rgba(255,240,200,.14)'; c.beginPath(); c.moveTo(94,9); c.lineTo(110,9); c.lineTo(128,60); c.lineTo(76,60); c.fill();
+  R(c,82,14,40,34,'#e0a33a'); R(c,85,17,34,28,'#5a1e2a'); R(c,84,16,36,1,'#fff0b0');
+  for(let i=0;i<5;i++){ R(c,86+i*7,17,2,1,'#e6d2a6'); R(c,87+i*7,44,2,1,'#e6d2a6'); }
+  R(c,85,22,1,2,'#e6d2a6'); R(c,118,30,1,2,'#e6d2a6');
+  R(c,94,52,16,5,'#e0a33a'); R(c,96,54,12,1,'#7a4a1a');
+  // rope stanchions
+  R(c,76,58,3,14,'#e0a33a'); R(c,126,58,3,14,'#e0a33a'); for(let x=79;x<126;x++){ const yy=60+Math.round(Math.sin((x-79)/47*Math.PI)*4); R(c,x,yy,1,2,'#a8324a'); }
+  // window to garden
+  R(c,142,8,52,62,'#e0a33a'); R(c,145,11,46,56,'#bfe2f2'); R(c,145,48,46,19,'#7cb86a'); R(c,148,30,10,20,'#4f8a4a'); R(c,180,26,10,24,'#4f8a4a');
+  R(c,161,36,2,16,'#8a5a34'); R(c,158,32,10,8,'#fffaf0'); R(c,160,34,6,3,'#f2a0b0'); R(c,170,54,16,2,'#8a5a34'); R(c,171,56,2,4,'#8a5a34'); R(c,183,56,2,4,'#8a5a34'); R(c,175,53,3,1,'#ffffff');
+  R(c,167,11,2,56,'#e0a33a'); R(c,145,38,46,2,'#e0a33a');
+  // statue
+  R(c,8,80,22,12,'#d8d2c8'); R(c,8,80,22,2,'#f4f0e8'); R(c,12,58,14,22,'#ece6dc'); R(c,14,50,10,9,'#ece6dc'); R(c,14,47,2,3,'#ece6dc'); R(c,22,47,2,3,'#ece6dc'); R(c,16,53,1,1,'#7a7068'); R(c,21,53,1,1,'#7a7068'); R(c,24,62,2,10,'#d8d2c8');
+  // brochure
+  R(c,57,95,13,8,'#fffaf0'); R(c,59,97,8,1,'#a8324a'); R(c,59,99,6,1,'#9a8a7a');
+ },
+ eiffel(c){
+  const sky=['#1d2347','#252a55','#2f3060','#3b356a','#4a3a72','#5a4078']; sky.forEach((col,i)=>R(c,0,i*10,200,10,col)); R(c,0,60,200,10,'#5a4078');
+  const r=rng(3); for(let i=0;i<60;i++) R(c,(r()*200)|0,(r()*44)|0,1,1, r()>.7?'#fff6d0':'#c9c4e8');
+  crescent(c,168,6,'#fff2c4','#1d2347');
+  for(let x=0;x<200;x+=6){ const h=4+((x*7)%9); R(c,x,60-h,6,h+12,'#1a1630'); if((x/6)%2) R(c,x+2,62-h,1,1,'#f3c14a'); if((x/6)%3===0) R(c,x+3,64,1,1,'#f3c14a'); }
+  // platform floor
+  for(let y=76;y<112;y+=4) R(c,0,y,200,4,(y/4)%2?'#5a4a5e':'#4c3e52'); for(let x=0;x<200;x+=25) R(c,x,76,1,36,'#3e3244');
+  // railing
+  R(c,0,54,200,3,'#2a1e28'); R(c,0,72,200,4,'#2a1e28'); for(let x=0;x<200;x+=8){ R(c,x,57,2,15,'#3a2a32'); for(let k=0;k<7;k++){ R(c,x+1+k,58+k*2,1,1,'#3a2a32'); } }
+  // lift
+  R(c,6,18,44,60,'#2a1e28'); R(c,9,21,38,54,'#e8b25a'); R(c,9,21,38,54,'rgba(0,0,0,.18)'); for(let x=11;x<47;x+=5) R(c,x,21,1,54,'#2a1e28'); R(c,9,46,38,2,'#2a1e28');
+  drawIcon(c,'candle',22,60); R(c,26,74,6,1,'#fff2c4');
+  // stairs (spiral down)
+  for(let i=0;i<8;i++){ R(c,154+i*5,76+i*4,42-i*5,4,i%2?'#6a5a6e':'#7a6a7e'); } R(c,152,76,2,36,'#2a1e28');
+  R(c,168,92,2,1,'#d0e8f0'); R(c,172,95,1,1,'#d0e8f0'); R(c,176,90,1,1,'#ffffff'); R(c,163,99,8,2,'#9fd0e8');
+  // chalk outline + hat
+  drawChalk(c,82,88);
+  R(c,118,80,8,6,'#1a1626'); R(c,116,86,12,2,'#1a1626'); R(c,118,84,8,1,'#a8324a');
+  // table & glasses
+  R(c,126,72,22,3,'#fffaf0'); R(c,135,75,4,10,'#3a2a32'); drawIcon(c,'glass',124,62); drawIcon(c,'glass',134,62);
+  // silk thread on rail
+  R(c,98,55,3,1,'#f2a0b0'); R(c,100,56,1,3,'#f2a0b0'); R(c,101,59,2,1,'#f2a0b0'); R(c,102,60,1,2,'#f2a0b0');
+ },
+ seine(c){
+  ['#ece2ea','#e2d8e4','#d7cde0','#cdc3da'].forEach((col,i)=>R(c,0,i*12,200,12,col)); R(c,0,48,200,34,'#c6bdd6');
+  for(let x=-10;x<210;x+=44){ R(c,x,40,44,6,'#b3a9c2'); R(c,x+6,46,32,20,'#b3a9c2'); R(c,x+12,52,20,14,'#c6bdd6'); } R(c,0,40,200,2,'#a59bb5');
+  for(let y=82;y<112;y+=3) R(c,0,y,200,3,(y/3)%2?'#6d8fb0':'#5f80a2'); const r=rng(11); for(let i=0;i<30;i++) R(c,(r()*196)|0,(84+r()*26)|0,4,1,'#a9c3da');
+  // hull
+  R(c,10,70,178,14,'#6b3a22'); for(let i=0;i<10;i++) R(c,188+i,70+i,1,14-i,'#6b3a22'); R(c,10,74,186,2,'#e0a33a'); R(c,10,84,170,2,'#4a2416');
+  R(c,10,66,184,4,'#b07a48'); for(let x=12;x<192;x+=8) R(c,x,66,1,4,'#8a5a34');
+  // cabin
+  R(c,32,38,60,28,'#f1e6d3'); R(c,30,34,64,5,'#a8324a'); R(c,30,34,64,1,'#7a2236'); R(c,38,46,14,20,'#6b3a22'); R(c,49,56,2,2,'#e0a33a');
+  R(c,64,44,16,16,'#3b2438'); R(c,66,46,12,12,'#6d8fb0'); R(c,66,46,12,12,'rgba(255,255,255,.15)'); R(c,69,54,2,2,'#3a8a4a'); R(c,73,52,3,1,'#3a8a4a'); R(c,72,55,2,1,'#c99a62');
+  drawIcon(c,'buoy',88,46);
+  // mast + lantern + gull
+  R(c,109,8,3,58,'#6b3a22'); R(c,112,10,16,8,'#a8324a'); drawIcon(c,'lantern',101,14); drawIcon(c,'gull',101,0);
+  // oar
+  drawIcon(c,'oar',122,36,2);
+  // net on bow
+  R(c,178,60,4,6,'#4a2416'); drawIcon(c,'net',162,50,2);
+  // fog
+  c.fillStyle='rgba(255,255,255,.28)'; c.fillRect(0,26,200,8); c.fillRect(0,62,140,3); c.fillStyle='rgba(255,255,255,.18)'; c.fillRect(20,34,120,4);
+ },
+ opera(c){
+  R(c,0,0,200,112,'#2a1626'); R(c,30,18,140,50,'#3b2438');
+  R(c,60,24,80,40,'#4a3150'); crescent(c,94,30,'#e8d9a8','#4a3150'); for(let x=62;x<140;x+=12) R(c,x,50,8,14,'#2e1c30');
+  R(c,30,66,140,22,'#8a5a34'); for(let y=68;y<88;y+=4) R(c,30,y,140,1,'#6b3a22'); R(c,30,66,140,2,'#b07a48');
+  // curtains
+  for(let x=0;x<30;x+=5){ R(c,x,0,5,92,x%10?'#a8324a':'#8a2438'); R(c,170+x,0,5,92,x%10?'#8a2438':'#a8324a'); }
+  R(c,0,8,200,12,'#a8324a'); for(let x=0;x<200;x+=10) R(c,x,18,5,4,'#8a2438'); R(c,0,20,200,1,'#e0a33a');
+  R(c,0,0,200,8,'#e0a33a'); for(let x=4;x<200;x+=12) R(c,x,2,4,4,'#b07a1a');
+  // box 5
+  R(c,30,16,34,26,'#e0a33a'); R(c,33,19,28,15,'#6a1a2a'); R(c,30,34,34,8,'#c98a2a'); R(c,30,34,34,1,'#fff0b0');
+  R(c,43,35,7,6,'#3b2438'); R(c,44,36,4,1,'#f3c14a'); R(c,44,37,1,1,'#f3c14a'); R(c,44,38,4,1,'#f3c14a'); R(c,47,39,1,1,'#f3c14a'); R(c,44,40,4,1,'#f3c14a'); R(c,43,41,7,0,'#000');
+  R(c,38,28,4,1,'#e8b23a'); R(c,41,29,3,1,'#e8b23a'); R(c,44,28,2,1,'#e8b23a'); R(c,45,29,1,2,'#c8323f');
+  // chandelier
+  R(c,99,6,2,6,'#e0a33a'); R(c,90,12,20,3,'#e0a33a'); R(c,92,15,16,2,'#c98a2a'); for(let x=90;x<111;x+=5){ R(c,x,9,1,3,'#fffaf0'); R(c,x,8,1,1,'#f3c14a'); } R(c,98,17,4,3,'#fff6c8');
+  // chalk outline + baton
+  drawChalk(c,84,72);
+  R(c,88,85,12,1,'#fffaf0'); R(c,99,85,2,1,'#3b2438');
+  drawIcon(c,'rose',126,72);
+  // orchestra pit
+  R(c,0,88,200,24,'#1a0f18'); R(c,0,88,200,2,'#3b2438');
+  for(let x=20;x<200;x+=30){ R(c,x,94,8,1,'#5a4a5a'); R(c,x+3,95,2,12,'#5a4a5a'); R(c,x-1,92,10,2,'#e8d9a8'); }
+  drawIcon(c,'metronome',60,98);
+  c.globalAlpha=.8; drawIcon(c,'paw',144,92,2); c.globalAlpha=1;
+ }
+};
+const CHALK=["...w.w..........................","..w.w.w.........................",".w.....wwwwwwwwwwwwwwwwwwww.....",".w.........................w....",".w..........................w..w","..w.........................w.w.","...ww.......................ww..",".....wwwwwwwwwwwwwwwwwwwwww.....","......w..w...........w..w.......","......ww.ww..........ww.ww......"];
+function drawChalk(c,x,y){ c.fillStyle='#f4f0e8'; CHALK.forEach((r,yy)=>{ for(let xx=0;xx<r.length;xx++) if(r[xx]==='w') c.fillRect(x+xx,y+yy,1,1); }); }
+function crescent(c,x,y,fg,bg){ [[2,0,4],[1,1,6],[0,2,8],[0,3,8],[0,4,8],[0,5,8],[1,6,6],[2,7,4]].forEach(([dx,dy,w])=>R(c,x+dx,y+dy,w,1,fg)); [[4,0,3],[4,1,4],[4,2,5],[5,3,4],[5,4,4],[4,5,5],[4,6,4]].forEach(([dx,dy,w])=>R(c,x+dx,y+dy,w,1,bg)); }
+function drawScene(cv,name){ const c=cv.getContext('2d'); c.imageSmoothingEnabled=false; c.clearRect(0,0,200,112); SCENES[name](c); }
+
+/* =========================================================
+   MAP
+   ========================================================= */
+function drawMap(cv){
+  const c=cv.getContext('2d'); c.imageSmoothingEnabled=false;
+  R(c,0,0,160,100,'#efe1c2');
+  for(let y=2;y<100;y+=9) for(let x=(y%2)*3;x<160;x+=11) R(c,x,y,9,7,'#e3cfa8');
+  // parks
+  R(c,20,52,18,16,'#a9c98a'); R(c,70,52,16,6,'#a9c98a'); R(c,90,2,26,20,'#b7d49a');
+  for(let i=0;i<10;i++){ R(c,22+(i%5)*3,54+((i/5)|0)*8,2,2,'#7fae66'); }
+  // seine
+  const pts=[[0,70],[18,67],[36,62],[54,64],[72,62],[92,58],[112,61],[132,66],[160,63]];
+  for(let k=0;k<pts.length-1;k++){ const [x1,y1]=pts[k],[x2,y2]=pts[k+1]; const n=Math.max(Math.abs(x2-x1),Math.abs(y2-y1));
+    for(let t=0;t<=n;t++){ const x=Math.round(x1+(x2-x1)*t/n), y=Math.round(y1+(y2-y1)*t/n); R(c,x-1,y-3,3,7,'#7fb0cf'); R(c,x,y-1,1,1,'#a8cde0'); } }
+  R(c,104,58,10,3,'#e3cfa8'); R(c,106,57,6,1,'#e3cfa8');
+  // eiffel
+  const ex=30; R(c,ex,26,1,4,'#5a3a4a'); for(let y=30;y<50;y++){ const h=y<38?1:y<44?2+((y-38)/2|0):4+((y-44)|0); R(c,ex-h,y,h*2+1,1,'#7a4a5a'); }
+  R(c,ex-4,38,9,1,'#3b2438'); R(c,ex-7,44,15,1,'#3b2438'); R(c,ex-2,47,5,3,'#efe1c2');
+  // louvre
+  R(c,74,40,30,4,'#d9c090'); R(c,74,40,4,10,'#d9c090'); R(c,100,40,4,10,'#d9c090'); for(let i=0;i<6;i++) R(c,87-i,44+i,3+i*2,1,'#9fd0e8'); R(c,86,44,3,1,'#5f9fc8');
+  // opera
+  R(c,60,22,16,8,'#e3c99a'); R(c,62,19,12,3,'#7fae9a'); R(c,66,17,4,2,'#7fae9a'); R(c,61,25,14,1,'#c9a97c'); R(c,62,27,2,3,'#a88a5c'); R(c,67,27,2,3,'#a88a5c'); R(c,72,27,2,3,'#a88a5c');
+  // sacre-coeur
+  R(c,96,10,16,8,'#fbf6ea'); R(c,100,6,8,4,'#fbf6ea'); R(c,103,3,2,3,'#fbf6ea'); R(c,96,9,3,2,'#fbf6ea'); R(c,109,9,3,2,'#fbf6ea'); R(c,98,14,2,4,'#c9b99a'); R(c,104,14,2,4,'#c9b99a'); R(c,108,14,2,4,'#c9b99a');
+  // boat
+  R(c,49,63,12,2,'#6b3a22'); R(c,51,61,5,2,'#f1e6d3'); R(c,51,60,5,1,'#a8324a');
+  // moon
+  [[148,5,4],[147,6,6],[146,7,8],[146,8,8],[146,9,8],[146,10,8],[147,11,6],[148,12,4]].forEach(([x,y,w])=>R(c,x,y,w,1,'#f3d77a'));
+  [[150,5,3],[150,6,4],[150,7,5],[151,8,4],[151,9,4],[150,10,5],[150,11,4]].forEach(([x,y,w])=>R(c,x,y,w,1,'#efe1c2'));
+  // compass
+  R(c,10,86,1,9,'#3b2438'); R(c,6,90,9,1,'#3b2438'); R(c,9,85,3,2,'#a8324a');
+}
+
+/* =========================================================
+   HERO
+   ========================================================= */
+function heroSVG(){
+  let s='<svg viewBox="0 0 80 60" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-label="Рудий кіт-детектив на тлі Ейфелевої вежі">';
+  [['#f7d7b0',0,18],['#f4c8a0',18,10],['#f0b893',28,8],['#eaa88a',36,24]].forEach(([c,y,h])=>s+=`<rect x="0" y="${y}" width="80" height="${h}" fill="${c}"/>`);
+  s+='<rect x="58" y="8" width="8" height="8" fill="#fbe5c4"/><rect x="57" y="9" width="10" height="6" fill="#fbe5c4"/><rect x="59" y="7" width="6" height="10" fill="#fbe5c4"/>';
+  // eiffel
+  const ex=20; s+=`<rect x="${ex}" y="2" width="1" height="5" fill="#7a4a5a"/>`;
+  for(let y=7;y<46;y++){ const h=y<17?1:y<29?1+Math.floor((y-17)/3):5+Math.floor((y-29)*.55); s+=`<rect x="${ex-h}" y="${y}" width="${h*2+1}" height="1" fill="#7a4a5a"/>`; }
+  s+=`<rect x="${ex-3}" y="16" width="7" height="1" fill="#3b2438"/><rect x="${ex-6}" y="29" width="13" height="2" fill="#3b2438"/>`;
+  for(let y=38;y<46;y++){ const h=Math.floor((y-36)*.6); s+=`<rect x="${ex-h}" y="${y}" width="${h*2+1}" height="1" fill="#eaa88a"/>`; }
+  for(let y=19;y<29;y+=2) s+=`<rect x="${ex-1}" y="${y}" width="1" height="1" fill="#5a3442"/><rect x="${ex+1}" y="${y+1}" width="1" height="1" fill="#5a3442"/>`;
+  // rooftops
+  const B=[[0,34,14,'#6f7f99'],[13,38,12,'#5f6f8a'],[34,32,14,'#6f7f99'],[62,36,18,'#5f6f8a']];
+  B.forEach(([x,y,w,roof])=>{ s+=`<rect x="${x}" y="${y}" width="${w}" height="3" fill="${roof}"/><rect x="${x+1}" y="${y-2}" width="${w-2}" height="2" fill="${roof}"/><rect x="${x+2}" y="${y-5}" width="2" height="3" fill="#a8604a"/><rect x="${x}" y="${y+3}" width="${w}" height="${60-y}" fill="#f1dcc0"/>`;
+    for(let wx=x+2;wx<x+w-2;wx+=4) for(let wy=y+5;wy<52;wy+=6) s+=`<rect x="${wx}" y="${wy}" width="2" height="3" fill="${(wx+wy)%3?'#3b2438':'#f3c14a'}"/>`; });
+  s+='<rect x="0" y="52" width="80" height="8" fill="#c9a97c"/>';
+  for(let x=0;x<80;x+=5) s+=`<rect x="${x}" y="${53+(x%10?2:0)}" width="4" height="2" fill="#b8956a"/>`;
+  // lamp
+  s+='<rect x="74" y="26" width="1" height="27" fill="#3b2438"/><rect x="72" y="22" width="5" height="5" fill="#3b2438"/><rect x="73" y="23" width="3" height="3" fill="#f3c14a"/><rect x="71" y="51" width="7" height="2" fill="#3b2438"/>';
+  // cat
+  s+=`<g class="hcat">${catSVG(LOOK.murz,42,29)}</g>`;
+  // magnifier
+  s+='<g class="hlens"><rect x="59" y="44" width="2" height="2" fill="#6b3a22"/><rect x="57" y="46" width="2" height="2" fill="#6b3a22"/><rect x="55" y="48" width="2" height="2" fill="#6b3a22"/>'+
+     '<rect x="61" y="36" width="6" height="1" fill="#e0a33a"/><rect x="61" y="43" width="6" height="1" fill="#e0a33a"/><rect x="60" y="37" width="1" height="6" fill="#e0a33a"/><rect x="67" y="37" width="1" height="6" fill="#e0a33a"/>'+
+     '<rect x="61" y="37" width="6" height="6" fill="#bfe4f0" fill-opacity=".85"/><rect x="62" y="38" width="2" height="1" fill="#ffffff"/></g>';
+  s+='<g class="hglint"><rect x="64" y="34" width="1" height="3" fill="#fff"/><rect x="63" y="35" width="3" height="1" fill="#fff"/></g>';
+  return s+'</svg>';
+}
+
+/* =========================================================
+   UI HELPERS
+   ========================================================= */
+const $=s=>document.querySelector(s);
+function el(tag,cls,html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+function esc(t){ return String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+let toastT=0;
+function toast(t){ const e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('on'),2200); }
+function starsHTML(n,cls='stars'){ let s=`<span class="${cls}">`; for(let i=0;i<3;i++) s+=`<span class="${i<n?'':'off'}">${mono('star')}</span>`; return s+'</span>'; }
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id)); if(id!=='case') Weather.set(false); }
+function totalStars(){ return CASES.reduce((a,C)=>a+(S.cases[C.id]?.stars||0),0); }
+function unlocked(i){ return i===0 || !!S.cases[CASES[i-1].id]?.solved; }
+
+/* typewriter */
+let typing=null;
+function typeInto(elm,text,done){
+  if(typing) typing.finish(); elm.textContent=''; elm.classList.add('caret'); let i=0;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const t={ finish(){ clearInterval(t.iv); elm.textContent=text; elm.classList.remove('caret'); typing=null; done&&done(); } };
+  if(reduce || S.ts===2){ typing=t; t.finish(); return t; }
+  t.iv=setInterval(()=>{ i+=1; elm.textContent=text.slice(0,i); if(i%3===0 && text[i]!==' ') Sound.blip(); if(i>=text.length) t.finish(); },S.ts===0?42:22);
+  typing=t; return t;
+}
+
+/* =========================================================
+   MODAL / PANEL
+   ========================================================= */
+function openModal(html,cls=''){ const m=$('#modal'); m.className='modal '+cls; m.innerHTML=html; $('#ov').classList.add('on'); return m; }
+function closeModal(){ $('#ov').classList.remove('on'); if(typing) typing.finish(); }
+$('#ov').addEventListener('click',e=>{ if(e.target.id==='ov') closeModal(); });
+
+let setTab=0, resetArmed=0;
+function buildSettings(){
+  const w=$('#setWin'); const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const canFull = !standalone && (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  const sw=(k)=>`<button class="sw ${S[k]?'on':''}" data-set="${k}" aria-label="${k}"></button>`;
+  const rng=(k)=>`<input type="range" min="0" max="100" value="${Math.round(S[k]*100)}" data-rng="${k}" class="rng" aria-label="${k}">`;
+  const icons=['sound','gear','globe','info'];
+  let body='';
+  if(setTab===0) body=`<div class="sgrp"><div class="srow"><span>${mono('note')}${t('music')}</span>${sw('music')}</div><div class="srow">${rng('vm')}</div></div>
+     <div class="sgrp"><div class="srow"><span>${mono('sound')}${t('sounds')}</span>${sw('sound')}</div><div class="srow">${rng('vs')}</div></div>
+     <div class="sgrp"><div class="srow"><span>${mono('star')}${t('xmas')}</span>${sw('xmas')}</div><div class="srow"><span>${mono('rain')}${t('rainS')}</span>${sw('rain')}</div>
+     <div class="srow"><span>${mono('next')}${t('nextTrack')}</span><button class="ibtn" data-sact="skip" aria-label="next">${mono('next')}</button></div></div>`;
+  if(setTab===1) body=`<div class="sgrp"><div class="srow col"><span>${mono('talk')}${t('textSpeed')}</span><div class="seg">${t('speeds').map((x,k)=>`<button class="${S.ts===k?'on':''}" data-ts="${k}">${x}</button>`).join('')}</div></div></div>
+     <div class="sgrp"><div class="srow"><span>${mono('grid')}${t('autoX')}</span>${sw('auto')}</div><div class="srow"><span>${mono('lens')}${t('glint')}</span>${sw('glint')}</div>
+     ${canFull?`<div class="srow"><span>${mono('full')}${t('fullscreen')}</span><button class="btn small alt" data-sact="full">${t('on')}</button></div>`:''}</div>
+     <div class="sgrp"><div class="srow"><span>${mono('trash')}${t('resetP')}</span><button class="btn small alt" data-sact="reset">${t('resetB')}</button></div></div>`;
+  if(setTab===2) body=`<div class="sgrp"><div class="srow col"><span>${mono('globe')}${t('langT')}</span><div class="langs">
+      <button class="lang ${S.lang==='uk'?'on':''}" data-lang="uk"><b>УКР</b>Українська</button><button class="lang ${S.lang==='en'?'on':''}" data-lang="en"><b>ENG</b>English</button></div></div></div>`;
+  if(setTab===3) body=`<div class="sgrp"><p>${t('about')}</p></div><div class="sgrp"><h4>${t('howT')}</h4><ol>${t('how').map(x=>`<li>${x}</li>`).join('')}</ol></div>
+     <div class="sgrp"><h4>${t('ctrlT')}</h4>${t('ctrl').map(x=>`<p>${x}</p>`).join('')}${standalone?'':`<p>${t('install')}</p>`}</div>
+     <a class="btn alt gh" href="${CONFIG.github}" target="_blank" rel="noopener">${mono('star')} GitHub</a>`;
+  w.innerHTML=`<div class="setbar">${mono('gear')}<h2>${t('set')}</h2><button class="ibtn" data-sact="close" aria-label="close">${mono('close')}</button></div>
+   <div class="setmain"><nav class="setnav">${t('sTabs').map((x,k)=>`<button class="${k===setTab?'on':''}" data-stab="${k}">${mono(icons[k])}<span>${x}</span></button>`).join('')}</nav>
+   <div class="setbody">${body}</div></div>
+   <div class="setfoot"><button class="btn" data-sact="close">${mono('check')}${t('done')}</button></div>`;
+}
+function openSettings(){ buildSettings(); $('#setOv').classList.add('on'); }
+function closeSettings(){ $('#setOv').classList.remove('on'); }
+$('#setOv').addEventListener('click',e=>{
+  if(e.target.id==='setOv'){ closeSettings(); return; }
+  const tb=e.target.closest('[data-stab]'); if(tb){ setTab=+tb.dataset.stab; Sound.tab(); buildSettings(); return; }
+  const tsb=e.target.closest('[data-ts]'); if(tsb){ S.ts=+tsb.dataset.ts; persist(); Sound.click(); buildSettings(); return; }
+  const lg=e.target.closest('[data-lang]'); if(lg){ if(S.lang!==lg.dataset.lang){ S.lang=lg.dataset.lang; persist(); applyLang(); relayout(); } Sound.click(); buildSettings(); return; }
+  const sw=e.target.closest('[data-set]');
+  if(sw){ const k=sw.dataset.set; S[k]=!S[k]; sw.classList.toggle('on',S[k]); persist(); Sound.click();
+    if(k==='music'){ if(S.music){ Sound.unlock(); Music.start(); } else Music.stop(); }
+    if(k==='xmas'){ Music.bag=[]; }
+    if(k==='rain') Weather.sync();
+    if((k==='auto'||k==='glint') && cur!==null && $('#case').classList.contains('on')) renderTab(); return; }
+  const a=e.target.closest('[data-sact]'); if(!a) return; const act=a.dataset.sact;
+  if(act==='close'){ Sound.click(); closeSettings(); }
+  if(act==='skip'){ Sound.click(); if(!S.music){ S.music=true; persist(); buildSettings(); } Sound.unlock(); Music.skip(); }
+  if(act==='full'){ const d=document.documentElement; (d.requestFullscreen||d.webkitRequestFullscreen).call(d); closeSettings(); }
+  if(act==='reset'){
+    if(Date.now()-resetArmed<3000){ S.cases={}; persist(); closeSettings(); toast(t('reset')); goTitle(); }
+    else { resetArmed=Date.now(); a.textContent=t('sure'); setTimeout(()=>{ a.textContent=t('resetB'); },3000); }
+  }
+});
+$('#setOv').addEventListener('input',e=>{ const r=e.target.closest('[data-rng]'); if(!r) return; S[r.dataset.rng]=r.value/100; persist(); Sound.unlock(); Sound.vol(); });
+$('#setOv').addEventListener('change',e=>{ if(e.target.dataset && e.target.dataset.rng==='vs') Sound.found(); });
+function relayout(){
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $('#btnPlay').innerHTML = mono('play') + (CASES.some(C=>S.cases[C.id]?.found?.length || S.cases[C.id]?.solved) ? t('cont') : t('play'));
+  document.querySelector('.hero-btns [data-act="map"]').innerHTML=mono('pin')+t('cases');
+  if($('#map').classList.contains('on')) goMap();
+  else if($('#case').classList.contains('on') && cur!==null){ $('#caseTitle').textContent=t('caseN',{n:cur+1,t:C_().title}); $('#btnAccuse').innerHTML=mono('paw')+t('accuse'); renderTabs(); renderTab(); updateChip(); }
+  else if($('#result').classList.contains('on') && cur!==null){ if(document.querySelector('.res-stamp')) showResult(); else finale(); }
+}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+let cur=null, tab='dossier', talkSel=0;
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]'); if(!a || a.closest('#setOv')) return;
+  const act=a.dataset.act; Sound.click();
+  if(act==='panel') openSettings();
+  else if(act==='map') goMap();
+  else if(act==='title') goTitle();
+  else if(act==='close') closeModal();
+});
+function goTitle(){
+  const any = CASES.some(C=>S.cases[C.id]?.found?.length || S.cases[C.id]?.solved);
+  $('#btnPlay').innerHTML = mono('play') + (any ? t('cont') : t('play'));
+  show('title');
+}
+$('#btnPlay').addEventListener('click',()=>{ Sound.click(); const i=CASES.findIndex((C,k)=>unlocked(k)&&!S.cases[C.id]?.solved); goMap(i<0?null:i); });
+
+/* =========================================================
+   MAP SCREEN
+   ========================================================= */
+let walkerAt=null, mapBusy=false, moonTaps=0;
+function goMap(autoOpen){
+  closeModal(); show('map'); cur=null;
+  $('#mapStars').innerHTML = mono('star') + ' ' + totalStars() + '/' + (CASES.length*3);
+  const box=$('#mapBox'); box.querySelectorAll('.pin,.walker,.moon').forEach(e=>e.remove());
+  const nextI = CASES.findIndex((C,k)=>unlocked(k)&&!S.cases[C.id]?.solved);
+  CASES.forEach((C,i)=>{
+    const st=S.cases[C.id]; const b=el('button','pin'+(unlocked(i)?'':' locked')+(st?.solved?' solved':'')+(i===nextI?' next':''));
+    b.style.left=(C.pos[0]/160*100)+'%'; b.style.top=(C.pos[1]/100*100)+'%';
+    b.innerHTML=`<b>${unlocked(i)?(st?.solved?mono('check'):i+1):mono('lock')}</b><i></i>`; b.setAttribute('aria-label',C.title);
+    b.addEventListener('click',()=>pickCase(i)); box.appendChild(b);
+  });
+  const moon=el('button','moon'); moon.setAttribute('aria-label','moon'); moon.addEventListener('click',moonEgg); box.appendChild(moon);
+  const w=el('div','walker'); w.appendChild(catCanvas(LOOK.murz)); box.appendChild(w);
+  const at = walkerAt ?? (nextI<0?0:Math.max(0,nextI-1));
+  w.style.left=(CASES[at].pos[0]/160*100)+'%'; w.style.top=(CASES[at].pos[1]/100*100+6)+'%';
+  const list=$('#caseList'); list.innerHTML='';
+  CASES.forEach((C,i)=>{
+    const st=S.cases[C.id]; const it=el('button','case-item'+(unlocked(i)?'':' locked')+(st?.solved?' solved':''));
+    it.innerHTML=`<span class="num">${unlocked(i)?(i+1):mono('lock')}</span><span style="flex:1;min-width:0"><h4>${esc(C.title)}</h4><small>${esc(t('whereDiff',{w:C.where,d:C.diff.toLowerCase()}))}</small></span>${st?.solved?starsHTML(st.stars):''}`;
+    it.addEventListener('click',()=>pickCase(i)); list.appendChild(it);
+  });
+  mapBusy=false;
+  if(autoOpen!=null && autoOpen>=0) setTimeout(()=>pickCase(autoOpen),350);
+}
+function pickCase(i){
+  if(mapBusy) return;
+  if(!unlocked(i)){ Sound.wrong(); toast(t('locked')); return; }
+  mapBusy=true; Sound.click();
+  const w=$('#mapBox .walker'); const C=CASES[i];
+  const same = walkerAt===i;
+  w.classList.add('walk'); w.style.left=(C.pos[0]/160*100)+'%'; w.style.top=(C.pos[1]/100*100+6)+'%';
+  let n=0; const iv=setInterval(()=>{ Sound.step(); if(++n>6) clearInterval(iv); },130);
+  setTimeout(()=>{ w.classList.remove('walk'); walkerAt=i; openCase(i); }, same?200:950);
+}
+function moonEgg(){
+  moonTaps++; Sound.tone(880+moonTaps*90,.08,'triangle',.05);
+  if(moonTaps>=5){ moonTaps=0; Sound.win(); const nm=HN();
+    toast(nm?t('moonN',{n:nm}):t('moon'));
+    const h=$('#hearts'); for(let i=0;i<18;i++){ const e=el('i'); e.appendChild(iconCanvas('heart',0)); e.firstChild.style.width='100%'; e.style.left=(Math.random()*95)+'%'; e.style.animationDelay=(Math.random()*1.2)+'s'; h.appendChild(e); setTimeout(()=>e.remove(),4200); } }
+}
+
+/* =========================================================
+   CASE SCREEN
+   ========================================================= */
+const TABS=[['dossier','folder'],['scene','lens'],['talk','talk'],['grid','grid'],['notes','book']];
+function C_(){ return CASES[cur]; }
+function st(){ return cs(C_().id); }
+function foundCount(){ const s=st(), C=C_(); return C.hot.filter(h=>h.clue && s.found.includes(h.id)).length + s.heard.filter(k=>{ const [si,qi]=k.split('-').map(Number); const t=C.talk.find(t=>t.s===si); return t && t.q[qi]?.clue; }).length; }
+function updateChip(){ $('#clueChip').innerHTML = mono('lens') + ` ${foundCount()}/${C_().cluesTotal}`; }
+
+function openCase(i){
+  cur=i; const C=C_(), s=st(); tab='dossier'; talkSel=0;
+  $('#caseTitle').textContent = t('caseN',{n:i+1,t:C.title});
+  $('#btnHint').innerHTML=mono('bulb'); $('#btnAccuse').innerHTML=mono('paw')+t('accuse');
+  show('case'); Weather.set(!!RAINFX[C.scene]); renderTabs(); renderTab(); updateChip();
+  if(!s.intro) cutscene(C);
+}
+function renderTabs(){
+  const tb=$('#tabs'); tb.innerHTML='';
+  TABS.forEach(([id,ic],k)=>{ const b=el('button','tab'+(tab===id?' on':''),mono(ic)+`<span>${t('tabs')[k]}</span>`);
+    b.addEventListener('click',()=>{ if(tab===id) return; tab=id; Sound.tab(); renderTabs(); renderTab(); }); tb.appendChild(b); });
+}
+function renderTab(){
+  const body=$('#caseBody'); body.innerHTML=''; body.scrollTop=0; const w=el('div','wrap'); body.appendChild(w);
+  ({dossier:rDossier,scene:rScene,talk:rTalk,grid:rGrid,notes:rNotes})[tab](w);
+}
+function objChip(o){ const d=el('div','obj'); d.appendChild(iconCanvas(o.i)); d.appendChild(document.createTextNode(o.n)); return d; }
+function rDossier(w){
+  const C=C_(), s=st(); const g=el('div','dos'); w.appendChild(g);
+  const a=el('div','card intro');
+  a.innerHTML=`<div class="casehead"><h3>${esc(C.title)}</h3><span class="tag">${esc(C.diff)}</span></div>`+
+    C.intro.map(p=>`<p>${esc(p)}</p>`).join('')+
+    `<div class="rule">${mono('info')}<div><b>${t('ruleT')}</b>${C.rule==='liar'?t('ruleLiar'):t('ruleTruth')}</div></div>`+
+    `<div class="rule">${mono('lens')}<div><b>${t('goalT')}</b>${esc(C.goal)} ${t('goalTail')}</div></div>`;
+  g.appendChild(a);
+  const right=el('div'); right.style.display='flex'; right.style.flexDirection='column'; right.style.gap='18px'; g.appendChild(right);
+  const b=el('div','card'); b.innerHTML=`<h4 class="sec-t">${t('suspects')}</h4>`; const sg=el('div','sus-grid'); b.appendChild(sg);
+  C.suspects.forEach(p=>{ const d=el('div','sus'); d.appendChild(catCanvas(LOOK[p.look])); d.insertAdjacentHTML('beforeend',`<h4>${esc(p.name)}</h4><small>${esc(p.role)}</small><div>${p.traits.map(t=>`<span class="trait">${esc(t)}</span>`).join('')}</div>`); sg.appendChild(d); });
+  right.appendChild(b);
+  const c=el('div','card'); c.innerHTML=`<h4 class="sec-t">${t('items')}</h4>`; const o1=el('div','objs'); C.items.forEach(o=>o1.appendChild(objChip(o))); c.appendChild(o1);
+  c.insertAdjacentHTML('beforeend',`<h4 class="sec-t" style="margin-top:14px">${t('places')}</h4>`); const o2=el('div','objs'); C.places.forEach(o=>o2.appendChild(objChip(o))); c.appendChild(o2);
+  right.appendChild(c);
+  const r=el('div'); r.style.display='flex'; r.style.gap='12px'; r.style.flexWrap='wrap';
+  const b1=el('button','btn small alt',mono('talk')+t('gWords')); b1.addEventListener('click',()=>{ Sound.click(); cutscene(C); });
+  const b2=el('button','btn small alt',mono('trash')+t('restart')); let armed=0;
+  b2.addEventListener('click',()=>{ if(Date.now()-armed<3000){ const keep={solved:s.solved,stars:s.stars}; S.cases[C.id]={found:[],heard:[],grid:{},hints:0,wrong:0,solved:keep.solved,stars:keep.stars,intro:true}; persist(); updateChip(); renderTab(); toast(t('restarted')); } else { armed=Date.now(); b2.innerHTML=mono('trash')+t('sure'); } });
+  r.appendChild(b1); r.appendChild(b2); a.appendChild(el('div',null,'')).style.height='12px'; a.appendChild(r);
+}
+function rScene(w){
+  const C=C_(), s=st(); const box=el('div','scene-box'); w.appendChild(box);
+  const cv=el('canvas','px'); cv.width=200; cv.height=112; box.appendChild(cv); drawScene(cv,C.scene);
+  C.hot.forEach((h,k)=>{
+    const b=el('button','hs'+(h.clue?' clue':'')+(s.found.includes(h.id)?' found':''));
+    b.style.left=(h.x/2)+'%'; b.style.top=(h.y/1.12)+'%'; b.style.width=(h.w/2)+'%'; b.style.height=(h.h/1.12)+'%';
+    b.style.setProperty('--d',(k*0.9)+'s'); b.setAttribute('aria-label',h.t); b.innerHTML=`<span class="ok">${mono('check')}</span>`;
+    b.addEventListener('click',()=>approach(h,b)); box.appendChild(b);
+  });
+  box.classList.toggle('noglint',!S.glint);
+  (RAINFX[C.scene]||[]).forEach(([x,y,w,h,c])=>{ const r=el('div','rainfx '+c); r.style.cssText=`left:${x/2}%;top:${y/1.12}%;width:${w/2}%;height:${h/1.12}%`; box.appendChild(r); });
+  const [fy,hx]=FLOOR[C.scene]; const det=el('div','det'); det.dataset.x=hx;
+  const body=el('div','body'); const fr=catCanvas(LOOK.murz); fr.classList.add('fr'); const bk=catCanvas({...LOOK.murz,back:true}); bk.classList.add('bk');
+  body.appendChild(fr); body.appendChild(bk); det.appendChild(body); const ln=el('div','lens'); ln.appendChild(iconCanvas('lens',0)); det.appendChild(ln);
+  det.style.left=(hx/2)+'%'; det.style.top=((fy-24)/1.12)+'%'; box.appendChild(det); detBusy=false;
+  const left=C.hot.filter(h=>h.clue && !s.found.includes(h.id)).length;
+  w.appendChild(el('p','scene-tip', left?t('sceneTip',{n:left}):t('sceneDone')));
+}
+let detBusy=false;
+function approach(h,btn){
+  const det=document.querySelector('.scene-box .det'); if(!det){ inspect(h,btn); return; }
+  if(detBusy) return; detBusy=true;
+  const cx=h.x+h.w/2, x0=+det.dataset.x, win=h.look==='win';
+  let tx = win ? cx-9 : (cx < x0+9 ? cx+3 : cx-21);
+  tx=Math.max(0,Math.min(182,tx));
+  const dist=Math.abs(tx-x0), reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dur = reduce ? 0 : Math.min(1300,Math.max(250,dist/75*1000));
+  det.classList.remove('look','back'); det.classList.toggle('flip', tx<x0 || (dist<2 && cx<x0+9));
+  det.style.transitionDuration=dur+'ms'; det.dataset.x=tx;
+  if(dur>0){ det.classList.add('walk'); let n=0; const iv=setInterval(()=>{ Sound.step(); if(++n*180>dur) clearInterval(iv); },180); }
+  det.style.left=(tx/2)+'%';
+  setTimeout(()=>{ det.classList.remove('walk');
+    if(win){ det.classList.add('back'); } else det.classList.toggle('flip', cx<tx+9);
+    det.classList.add('look'); Sound.look();
+    setTimeout(()=>{ detBusy=false; inspect(h,btn); }, reduce?0:750);
+  }, dur);
+}
+function inspect(h,btn){
+  const s=st(); const first=!s.found.includes(h.id);
+  if(first){ s.found.push(h.id); persist(); btn.classList.add('found'); updateChip(); }
+  if(h.clue && first) Sound.found(); else Sound.look();
+  const text = h.egg ? eggText(h) : h.text;
+  const m=openModal(`<button class="ibtn x" data-act="close" aria-label="close">${mono('close')}</button><h3>${esc(h.t)}</h3><div class="big lens-anim"></div><p>${esc(text)}</p>`+
+    (h.clue?`<div class="clue-box">${mono('book')} ${esc(h.clue)}</div>${first?`<div style="text-align:right"><span class="stamp">${t('recorded')}</span></div>`:''}`:'')+
+    `<div class="act"><button class="btn small" data-act="close">${t('next')}</button></div>`);
+  m.querySelector('.big').appendChild(iconCanvas(h.i));
+  if(tab==='scene'){ const tip=document.querySelector('.scene-tip'); if(tip){ const C=C_(); const left=C.hot.filter(x=>x.clue && !s.found.includes(x.id)).length; tip.textContent = left?t('sceneTip',{n:left}):t('sceneDone'); } }
+}
+function rTalk(w){
+  const C=C_(), s=st(); const g=el('div','talk'); w.appendChild(g);
+  const list=el('div','talk-list'); g.appendChild(list);
+  C.talk.forEach((tk,k)=>{ const p=C.suspects[tk.s]; const asked=tk.q.filter((q,qi)=>s.heard.includes(tk.s+'-'+qi)).length;
+    const b=el('button','who'+(k===talkSel?' on':'')); b.appendChild(catCanvas(LOOK[p.look])); b.insertAdjacentHTML('beforeend',`<span><b>${esc(p.name)}</b><span class="n">${t('qCount',{a:asked,b:tk.q.length})}</span></span>`);
+    b.addEventListener('click',()=>{ talkSel=k; Sound.tab(); renderTab(); }); list.appendChild(b); });
+  const tq=C.talk[talkSel], p=C.suspects[tq.s];
+  const d=el('div','dlg'); g.appendChild(d);
+  const port=el('div','port'); port.appendChild(catCanvas(LOOK[p.look])); d.appendChild(port);
+  const col=el('div'); d.appendChild(col);
+  col.insertAdjacentHTML('beforeend',`<h3 style="font-size:22px">${esc(p.name)}</h3><div style="font-weight:800;color:var(--ink2);margin-bottom:10px">${esc(p.role)}</div>`);
+  const bub=el('div','bubble'); col.appendChild(bub);
+  const txt=el('div'); bub.appendChild(txt); txt.textContent = s.heard.some(k=>k.startsWith(tq.s+'-')) ? t('askMore') : t('askFirst');
+  bub.addEventListener('click',()=>{ if(typing) typing.finish(); });
+  const qs=el('div','qs'); col.appendChild(qs);
+  tq.q.forEach((q,qi)=>{ const key=tq.s+'-'+qi; const b=el('button','q'+(s.heard.includes(key)?' asked':''),mono(s.heard.includes(key)?'check':'talk')+esc(q.q));
+    b.addEventListener('click',()=>{
+      const first=!s.heard.includes(key); if(first){ s.heard.push(key); persist(); updateChip(); }
+      qs.querySelectorAll('.q').forEach(x=>x.disabled=true); Sound.click();
+      bub.querySelector('.stamp')?.remove();
+      typeInto(txt,q.a,()=>{ qs.querySelectorAll('.q').forEach(x=>x.disabled=false);
+        b.classList.add('asked'); b.innerHTML=mono('check')+esc(q.q);
+        if(q.clue && first){ Sound.found(); const sp=el('span','stamp',C.rule==='liar'?t('sayRecorded'):t('recorded')); bub.appendChild(sp); }
+        list.querySelectorAll('.who')[talkSel].querySelector('.n').textContent=t('qCount',{a:tq.q.filter((x,xi)=>s.heard.includes(tq.s+'-'+xi)).length,b:tq.q.length});
+      });
+    }); qs.appendChild(b); });
+}
+function cellKey(type,a,b){ return type+a+'_'+b; }
+function rGrid(w){
+  const C=C_(), s=st(), n=C.n; const wrap=el('div','gridwrap'); w.appendChild(wrap);
+  const cs=Math.max(30,Math.min(58,Math.floor((Math.min(window.innerWidth,1120)-(window.innerWidth<560?128:210))/(2*n))));
+  const g=el('div','lg'); g.style.setProperty('--cs',cs+'px');
+  g.style.gridTemplateColumns=`auto repeat(${2*n},var(--cs))`;
+  const head=(o,isFirstPlace)=>{ const d=el('div','hd'+(isFirstPlace?' bl':'')); d.appendChild(iconCanvas(o.i)); d.title=o.n; d.addEventListener('click',()=>toast(o.n)); return d; };
+  g.appendChild(el('div','corner',''));
+  C.items.forEach(o=>g.appendChild(head(o,false))); C.places.forEach((o,k)=>g.appendChild(head(o,k===0)));
+  const cell=(type,a,b,extra)=>{ const k=cellKey(type,a,b); const v=s.grid[k]||''; const d=el('button','cell'+(v?' '+v:'')+(extra||''));
+    d.dataset.k=k; d.innerHTML=v==='x'?mono('x'):v==='o'?mono('check'):''; d.setAttribute('aria-label','cell'); d.addEventListener('click',()=>tapCell(type,a,b)); return d; };
+  C.suspects.forEach((p,si)=>{
+    const lab=el('div','lab'); lab.appendChild(catCanvas(LOOK[p.look])); lab.appendChild(document.createTextNode(p.short||p.name.split(' ').slice(-1)[0])); g.appendChild(lab);
+    for(let ii=0;ii<n;ii++) g.appendChild(cell('si',si,ii,''));
+    for(let pi=0;pi<n;pi++) g.appendChild(cell('sp',si,pi,pi===0?' bl':''));
+  });
+  C.places.forEach((pl,pi)=>{
+    const lab=el('div','lab'+(pi===0?' bt':'')); lab.appendChild(iconCanvas(pl.i)); lab.appendChild(document.createTextNode(pl.n)); g.appendChild(lab);
+    for(let ii=0;ii<n;ii++) g.appendChild(cell('pi',pi,ii,pi===0?' bt':''));
+    for(let k=0;k<n;k++){ const v=el('div','void'+(k===0?' bl':'')+(pi===0?' bt':'')); g.appendChild(v); }
+  });
+  const gsc=el('div'); gsc.style.cssText='overflow-x:auto;max-width:100%;padding:0 8px 8px 0'; gsc.appendChild(g); wrap.appendChild(gsc);
+  const side=el('div','grid-side'); wrap.appendChild(side);
+  const tools=el('div','tools');
+  const tg=el('button','toggle',`<span class="sw ${S.auto?'on':''}"></span>${t('autoX')}`); tg.addEventListener('click',()=>{ S.auto=!S.auto; persist(); Sound.click(); tg.firstChild.classList.toggle('on',S.auto); });
+  const clr=el('button','btn small alt',mono('trash')+t('clear')); let armed=0;
+  clr.addEventListener('click',()=>{ if(Date.now()-armed<3000){ s.grid={}; persist(); renderTab(); toast(t('gridCleared')); } else { armed=Date.now(); clr.innerHTML=mono('trash')+t('sure'); } });
+  tools.appendChild(tg); tools.appendChild(clr); side.appendChild(tools);
+  const leg=el('div','card'); leg.innerHTML=`<h4 class="sec-t">${t('legend')}</h4>`; const l=el('div','legend'); C.items.concat(C.places).forEach(o=>{ const d=objChip(o); d.classList.add('obj'); l.appendChild(d); }); leg.appendChild(l); side.appendChild(leg);
+  const nt=el('div','card'); nt.innerHTML=`<h4 class="sec-t">${t('known')}</h4>`; const nl=el('div','notes'); fillNotes(nl,true); nt.appendChild(nl); side.appendChild(nt);
+}
+function tapCell(type,a,b){
+  const C=C_(), s=st(), n=C.n; const k=cellKey(type,a,b); const v=s.grid[k]||'';
+  const nv = v===''?'x':v==='x'?'o':''; if(nv) s.grid[k]=nv; else delete s.grid[k];
+  if(nv==='o' && S.auto){ for(let t=0;t<n;t++){ if(t!==b && !s.grid[cellKey(type,a,t)]) s.grid[cellKey(type,a,t)]='x'; if(t!==a && !s.grid[cellKey(type,t,b)]) s.grid[cellKey(type,t,b)]='x'; } }
+  persist(); Sound.mark();
+  document.querySelectorAll('.lg .cell').forEach(d=>{ const vv=s.grid[d.dataset.k]||''; d.classList.toggle('x',vv==='x'); d.classList.toggle('o',vv==='o'); d.innerHTML=vv==='x'?mono('x'):vv==='o'?mono('check'):''; });
+}
+function fillNotes(box,compact){
+  const C=C_(), s=st(); let any=false;
+  C.hot.filter(h=>h.clue && s.found.includes(h.id)).forEach(h=>{ any=true; const d=el('div','note'); d.appendChild(iconCanvas(h.i)); d.insertAdjacentHTML('beforeend',`<span><span class="src">${t('evid')}: ${esc(h.t)}</span>${esc(h.clue)}</span>`); box.appendChild(d); });
+  C.talk.forEach(tk=>tk.q.forEach((q,qi)=>{ if(q.clue && s.heard.includes(tk.s+'-'+qi)){ any=true; const p=C.suspects[tk.s]; const d=el('div','note say'); d.appendChild(catCanvas(LOOK[p.look])); d.firstChild.style.cssText='width:30px;height:40px;flex:none';
+    d.insertAdjacentHTML('beforeend',`<span><span class="src">${t('testi')}${C.rule==='liar'?t('maybeLie'):''}</span>${esc(p.name)}: ${esc(q.clue)}</span>`); box.appendChild(d); } }));
+  if(!any) box.appendChild(el('div','note empty',t('empty')));
+  const left=C.cluesTotal-foundCount(); if(any && left>0 && !compact) box.appendChild(el('div','note empty',t('notFound',{n:left})));
+}
+function rNotes(w){
+  const card=el('div','card'); card.innerHTML=`<h4 class="sec-t">${t('notebook')}</h4>`; const nl=el('div','notes'); fillNotes(nl,false); card.appendChild(nl); w.appendChild(card);
+  const C=C_(); const r=el('div','card'); r.style.marginTop='18px';
+  r.innerHTML=`<div class="rule" style="margin:0">${mono('info')}<div><b>${t('remember')}</b>${C.rule==='liar'?t('remLiar'):t('remTruth')} ${esc(C.goal)}</div></div>`;
+  w.appendChild(r);
+}
+
+/* ----- hint ----- */
+$('#btnHint').addEventListener('click',()=>{
+  if(cur===null) return; Sound.click(); const C=C_(), s=st();
+  const showHint=()=>{ const h=C.hints[Math.min(s.hints-1,C.hints.length-1)];
+    openModal(`<button class="ibtn x" data-act="close" aria-label="close">${mono('close')}</button><h3>${t('hintT')}</h3><div class="big"></div><p>${esc(h)}</p><div class="act">${s.hints<C.hints.length?`<button class="btn small alt" id="moreHint">${t('hintMore')}</button>`:''}<button class="btn small" data-act="close">${t('thanks')}</button></div>`).querySelector('.big').appendChild(catCanvas(LOOK.gaston));
+    const mh=$('#moreHint'); if(mh) mh.addEventListener('click',()=>{ s.hints++; persist(); Sound.look(); showHint(); }); };
+  if(s.hints===0 && !s.solved){
+    openModal(`<button class="ibtn x" data-act="close" aria-label="close">${mono('close')}</button><h3>${t('hintQ')}</h3><p>${t('hintCost')}</p><div class="act"><button class="btn small alt" data-act="close">${t('hintNo')}</button><button class="btn small" id="takeHint">${mono('bulb')}${t('hintYes')}</button></div>`);
+    $('#takeHint').addEventListener('click',()=>{ s.hints=1; persist(); Sound.look(); showHint(); });
+  } else { if(s.hints===0) s.hints=1; persist(); showHint(); }
+});
+
+/* ----- accuse ----- */
+$('#btnAccuse').addEventListener('click',()=>{
+  if(cur===null) return; Sound.click(); const C=C_(), s=st(); const pick={s:null,i:null,p:null};
+  const missing=C.cluesTotal-foundCount();
+  const m=openModal(`<button class="ibtn x" data-act="close" aria-label="close">${mono('close')}</button><h3>${t('accT')}</h3>`+
+    (missing>0?`<div class="warn">${t('accWarn',{a:foundCount(),b:C.cluesTotal})}</div>`:'')+
+    `<div class="acc-row"><h4>${t('who')}</h4><div class="acc-opts" id="aS"></div></div><div class="acc-row"><h4>${t('what')}</h4><div class="acc-opts" id="aI"></div></div><div class="acc-row"><h4>${t('where')}</h4><div class="acc-opts" id="aP"></div></div>`+
+    `<div class="act"><button class="btn small alt" data-act="close">${t('think')}</button><button class="btn small wine" id="aGo" disabled>${mono('paw')}${t('accGo')}</button></div>`,'wide');
+  m.style.width='min(780px,100%)';
+  const mk=(box,arr,key,canv)=>arr.forEach((o,k)=>{ const b=el('button','acc-opt'); b.appendChild(canv(o)); b.appendChild(document.createTextNode(o.name||o.n));
+    b.addEventListener('click',()=>{ pick[key]=k; Sound.mark(); box.querySelectorAll('.acc-opt').forEach((x,xi)=>x.classList.toggle('on',xi===k)); $('#aGo').disabled=!(pick.s!==null&&pick.i!==null&&pick.p!==null); }); box.appendChild(b); });
+  mk($('#aS'),C.suspects,'s',o=>catCanvas(LOOK[o.look])); mk($('#aI'),C.items,'i',o=>iconCanvas(o.i)); mk($('#aP'),C.places,'p',o=>iconCanvas(o.i));
+  $('#aGo').addEventListener('click',()=>{
+    const ok = pick.s===C.culprit && pick.i===C.sol.it[C.culprit] && pick.p===C.sol.pl[C.culprit];
+    if(ok){ if(!s.solved || true){ const stars=Math.max(1,3-s.wrong-(s.hints>0?1:0)); s.stars=Math.max(s.stars||0,stars); s.lastStars=stars; }
+      s.solved=true; persist(); closeModal(); Sound.stamp(); setTimeout(()=>Sound.win(),400); showResult(); }
+    else { s.wrong++; persist(); Sound.wrong(); m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake');
+      const old=m.querySelector('.warn.bad'); if(old) old.remove();
+      m.querySelector('h3').insertAdjacentHTML('afterend',`<div class="warn bad" style="border-color:var(--wine);background:#fff0ee">${t('wrong')}</div>`); }
+  });
+});
+
+/* ----- cutscene ----- */
+function cutscene(C){
+  const s=st(); const cut=$('#cut'); let i=0;
+  cut.innerHTML=`<div class="stage"><div class="lamp"></div></div><div class="box"><span class="nm">${t('gaston')}</span><p id="cutTxt"></p><div class="act"><span class="prog" id="cutProg"></span><button class="btn small" id="cutNext"></button></div></div>`;
+  const stage=cut.querySelector('.stage'); stage.appendChild(catCanvas(LOOK.gaston)); stage.appendChild(catCanvas(LOOK.murz));
+  cut.classList.add('on');
+  const txt=$('#cutTxt'), nx=$('#cutNext');
+  const step=()=>{ $('#cutProg').textContent=`${i+1}/${C.intro.length}`; nx.innerHTML = i<C.intro.length-1 ? t('next')+' '+mono('play') : t('toCase')+' '+mono('play'); typeInto(txt,C.intro[i]); };
+  cut.querySelector('.box').addEventListener('click',e=>{ if(e.target.closest('#cutNext')) return; if(typing) typing.finish(); });
+  nx.addEventListener('click',()=>{ Sound.click(); if(typing){ typing.finish(); return; } i++; if(i>=C.intro.length){ cut.classList.remove('on'); s.intro=true; persist(); return; } step(); });
+  step();
+}
+
+/* ----- result ----- */
+function showResult(){
+  const C=C_(), s=st(); const last=cur===CASES.length-1;
+  const r=$('#resIn'); r.innerHTML='';
+  const catBox=el('div','res-cat'); catBox.appendChild(catCanvas(LOOK.murz)); catBox.insertAdjacentHTML('beforeend',`<div class="res-stamp">${t('solvedStamp')}</div>`); r.appendChild(catBox);
+  const col=el('div'); r.appendChild(col);
+  const n=s.lastStars||s.stars; let st_='<div class="bigstars">'; for(let k=0;k<3;k++) st_+=`<span class="${k<n?'on':''}" style="animation-delay:${.6+k*.18}s">${mono('star')}</span>`; st_+='</div>';
+  col.innerHTML=`<h2>${esc(C.title)}</h2>${st_}`;
+  col.querySelectorAll('.bigstars > span').forEach(x=>{ const ic=x.querySelector('.ico'); if(x.classList.contains('on')){ ic.classList.add('on'); ic.style.animationDelay=x.style.animationDelay; } });
+  const card=el('div','card'); const p=el('p'); card.appendChild(p); col.appendChild(card);
+  const acts=el('div','hero-btns'); acts.style.marginTop='18px'; col.appendChild(acts);
+  const b1=el('button','btn alt',mono('pin')+t('toMap')); b1.addEventListener('click',()=>{ Sound.click(); goMap(); });
+  const b2=el('button','btn',last?t('finale')+' '+mono('play'):t('nextCase')+' '+mono('play')); b2.addEventListener('click',()=>{ Sound.click(); if(last) finale(); else { walkerAt=cur; goMap(cur+1); } });
+  acts.appendChild(b1); acts.appendChild(b2);
+  show('result');
+  let k=0; const next=()=>{ if(k>=C.reveal.length) return; const para=el('span'); p.appendChild(para); if(k>0) para.before(document.createElement('br'),document.createElement('br'));
+    typeInto(para,C.reveal[k],()=>{ k++; setTimeout(next,250); }); };
+  card.addEventListener('click',()=>{ if(typing) typing.finish(); });
+  setTimeout(next,900);
+}
+function finale(){
+  const r=$('#resIn'); r.innerHTML=''; const nm=HN();
+  const catBox=el('div','res-cat'); catBox.appendChild(catCanvas(LOOK.murz)); r.appendChild(catBox);
+  const col=el('div'); r.appendChild(col);
+  col.innerHTML=`<h2>${t('allSolved')}</h2><div class="card"><p>${t('fin1')}</p><p>${t('fin2')}</p><p style="margin:0;color:var(--wine)">${nm?esc(t('dedN',{n:nm})):t('ded')}</p></div>`;
+  const acts=el('div','hero-btns'); acts.style.marginTop='18px'; const b=el('button','btn',mono('pin')+t('toMap')); b.addEventListener('click',()=>{ Sound.click(); goMap(); }); acts.appendChild(b); col.appendChild(acts);
+  Sound.win();
+}
+
+/* =========================================================
+   ICONS IN DOM, FAVICON, INSTALL
+   ========================================================= */
+function initIcons(){
+  document.querySelectorAll('[data-act="panel"]').forEach(b=>b.innerHTML=mono('gear'));
+  document.querySelectorAll('[data-act="title"]').forEach(b=>b.innerHTML=mono('back'));
+  document.querySelector('#case [data-act="map"]').innerHTML=mono('back');
+  document.querySelector('.hero-btns [data-act="map"]').innerHTML=mono('pin')+t('cases');
+  $('#heroArt').innerHTML=heroSVG();
+  drawMap($('#mapCv'));
+  // favicon: head of Murz
+  const g=catGrid(LOOK.murz).slice(3,17).map(r=>r.join(''));
+  const fav=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -2 18 18" shape-rendering="crispEdges"><rect x="0" y="-2" width="18" height="18" fill="#3b2438"/>${runsSVG(g,ch=>catColor(LOOK.murz,ch))}</svg>`;
+  $('#favicon').href='data:image/svg+xml,'+encodeURIComponent(fav);
+}
+['contextmenu','selectstart','gesturestart','dblclick'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
+window.addEventListener('resize',()=>{ if(cur!==null && tab==='grid' && $('#case').classList.contains('on')) renderTab(); });
+
+/* INIT */
+applyLang(); document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t)); initIcons(); goTitle();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

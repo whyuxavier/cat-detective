@@ -1,0 +1,11 @@
+{
+  "name": "Шерлок Мурз: Паризькі таємниці",
+  "short_name": "Шерлок Мурз",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#3b2438",
+  "theme_color": "#3b2438",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}
