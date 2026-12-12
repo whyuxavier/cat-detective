@@ -1,5 +1,5 @@
 // Шерлок Мурз — офлайн-кеш
-const CACHE = 'murz-v6';
+const CACHE = 'murz-v7';
 const CORE = ['./', './index.html', './manifest.json', './icon.png'];
 const FONTS = 'https://fonts.googleapis.com/css2?family=Handjet:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap';
 
